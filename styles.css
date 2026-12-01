@@ -3799,3 +3799,273 @@ html:root {
   font-size: clamp(11rem, 26vw, 22rem);
   -webkit-text-stroke: 1px rgb(201 148 106 / 30%);
 }
+
+/* =====================================================================
+   STRUCTURE POLISH: glance band, quotes, host facts, build index,
+   next-page links. Same black/navy/white language, no new motion.
+   ===================================================================== */
+
+/* At a glance */
+.glance {
+  border-top: 3px double var(--line);
+  border-bottom: 3px double var(--line);
+  background: linear-gradient(180deg, rgb(27 42 68 / 22%), transparent);
+}
+
+.glance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+
+.glance-grid > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+  padding: clamp(1.6rem, 4vw, 2.6rem) 1rem;
+  text-align: center;
+}
+
+.glance-grid > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.glance-grid dt {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+  color: var(--ash);
+}
+
+.glance-grid dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 7vw, 5.6rem);
+  font-weight: 500;
+  line-height: 0.9;
+  color: var(--bone);
+  font-variant-numeric: lining-nums;
+}
+
+@media (max-width: 40rem) {
+  .glance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .glance-grid > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .glance-grid > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* In our words */
+.quote-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.quote-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.quote-list blockquote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: 1rem 3rem;
+  align-items: end;
+  margin: 0;
+  padding: clamp(1.8rem, 4vw, 2.8rem) 0;
+}
+
+.quote-list p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.18;
+  color: var(--bone);
+  text-wrap: balance;
+}
+
+.quote-list footer {
+  justify-self: end;
+  text-align: right;
+}
+
+.quote-list footer a {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+}
+
+@media (max-width: 48rem) {
+  .quote-list blockquote {
+    grid-template-columns: 1fr;
+  }
+
+  .quote-list footer {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+/* Hosts page: facts on each card */
+.host-facts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.8rem 0 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px dotted var(--line);
+}
+
+.host-facts .fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.host-facts .fact-k {
+  font-family: var(--font-label);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+  color: var(--taupe);
+  white-space: nowrap;
+}
+
+.host-facts .fact-v {
+  text-align: right;
+  color: var(--bone);
+}
+
+.host-facts .fact-v.tbd {
+  font-style: italic;
+  color: var(--taupe);
+}
+
+.hosts-page .hosts,
+main .hosts {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+/* Builds page: index of all eight */
+.build-index {
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.build-index ol {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+}
+
+.build-index li + li {
+  border-left: 1px solid var(--line);
+}
+
+.build-index a {
+  display: grid;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.9rem 0.8rem 0.95rem;
+  text-decoration: none;
+  color: var(--ash);
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.build-index a:hover,
+.build-index a:focus-visible {
+  background: rgb(27 42 68 / 35%);
+}
+
+.bi-n {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--bone);
+  font-variant-numeric: lining-nums;
+}
+
+.bi-d,
+.bi-k {
+  font-family: var(--font-label);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+}
+
+.build-index .is-team .bi-k {
+  color: var(--copper);
+}
+
+.build-index .is-dormant a {
+  background: var(--dormant-bg);
+}
+
+.build-index .is-dormant .bi-n,
+.build-index .is-dormant .bi-d,
+.build-index .is-dormant .bi-k {
+  color: var(--taupe);
+}
+
+@media (max-width: 48rem) {
+  .build-index ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .build-index li:nth-child(5) {
+    border-left: 0;
+  }
+
+  .build-index li:nth-child(n + 5) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Next page */
+.next-page {
+  padding-top: clamp(4rem, 8vw, 6rem);
+}
+
+.next-page a {
+  display: grid;
+  gap: 0.3rem;
+  padding: clamp(1.6rem, 4vw, 2.4rem) 0;
+  border-top: 3px double var(--line);
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--bone);
+}
+
+.np-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1;
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.np-sub {
+  color: var(--ash);
+}
+
+.next-page a:hover .np-title,
+.next-page a:focus-visible .np-title {
+  transform: translateX(0.4rem);
+  color: var(--copper);
+}

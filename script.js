@@ -1073,6 +1073,14 @@
     Array.prototype.forEach.call(document.querySelectorAll(".layer-card"), function (card) {
       if (card.querySelector(".card-empty")) card.classList.add("is-dormant");
     });
+    // builds index strip and the "builds completed" count stay correct over time
+    var done = 0;
+    for (var k = 1; k <= 8; k++) if (past(k)) done++;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-due]"), function (el) {
+      var due = new Date(el.getAttribute("data-due") + "T00:00:00") <= today;
+      el.classList.add(due ? "is-done" : "is-dormant");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count="done"]'), function (el) { el.textContent = done; });
   })();
 
   // =====================================================================

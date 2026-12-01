@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261121h">
-  <script src="script.js?v=20261121h" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261130a">
+  <script src="script.js?v=20261130a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -53,6 +53,17 @@
         </div>
         <p class="scroll-hint" aria-hidden="true">Scroll to reveal the maze</p>
         <div class="reveal-bar" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="glance" aria-label="Team Ford at a glance">
+      <div class="wrap">
+        <dl class="glance-grid">
+          <div><dt>Hosts</dt><dd>6</dd></div>
+          <div><dt>Builds this semester</dt><dd>8</dd></div>
+          <div><dt>Builds completed</dt><dd data-count="done">6</dd></div>
+          <div><dt>Team builds</dt><dd>2</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -168,6 +179,35 @@
 
     <!-- 'Dolores dissolves' interlude removed for now (code kept in script.js/styles.css; restore from git history) -->
 
+    <section class="section words" id="words" aria-labelledby="words-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="label">In our words</p>
+          <h2 id="words-title">Lines from the builds</h2>
+        </div>
+        <ul class="quote-list">
+          <li>
+            <blockquote>
+              <p>“There is no melody if we merely focus on one note; rather, there must be a sequence before and after.”</p>
+              <footer><a href="builds/#build-6">Team Ford · Build 6</a></footer>
+            </blockquote>
+          </li>
+          <li>
+            <blockquote>
+              <p>“…is human agency really different from host programming, or are we both running on a social autopilot?”</p>
+              <footer><a href="builds/#build-2">Team Ford · Build 2</a></footer>
+            </blockquote>
+          </li>
+          <li>
+            <blockquote>
+              <p>“The activities we do in our ‘free time’ are hardly free.”</p>
+              <footer><a href="grace/#build-4">Grace · Build 4</a></footer>
+            </blockquote>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <section class="section" id="hosts" aria-labelledby="hosts-title">
       <div class="wrap">
         <div class="section-head">
@@ -223,6 +263,9 @@
         </div>
       </div>
     </section>
+    <nav class="wrap next-page" aria-label="Next page">
+      <a href="hosts/"><span class="label">Next</span><span class="np-title">Hosts →</span><span class="np-sub">Six hosts</span></a>
+    </nav>
   </main>
 
   <footer class="site-footer">
