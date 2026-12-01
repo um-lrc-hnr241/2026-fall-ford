@@ -4069,3 +4069,81 @@ main .hosts {
   transform: translateX(0.4rem);
   color: var(--copper);
 }
+
+/* =====================================================================
+   ERICA'S HOST AS THE CENTREPIECE: a clear way in from the opening,
+   a centred heading and a soft spotlight on the figure.
+   ===================================================================== */
+
+.hero-cta {
+  margin: 1.8rem 0 0;
+}
+
+.cta-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 1px solid rgb(248 248 246 / 55%);
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+  text-decoration: none;
+  color: var(--bone);
+  background: rgb(9 11 16 / 45%);
+  backdrop-filter: blur(6px);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.cta-host:hover,
+.cta-host:focus-visible {
+  border-color: var(--accent);
+  color: var(--bone);
+  background: rgb(27 42 68 / 60%);
+}
+
+.cta-host span {
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.cta-host:hover span {
+  transform: translateY(3px);
+}
+
+.centerpiece {
+  position: relative;
+}
+
+.centerpiece::after {
+  position: absolute;
+  inset: 12rem 0 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 55% 45% at 50% 45%, rgb(47 68 104 / 35%), transparent 70%);
+  pointer-events: none;
+  content: "";
+}
+
+.centerpiece .section-head {
+  max-width: 46rem;
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+.centerpiece .section-head h2 {
+  font-size: clamp(2.8rem, 2rem + 3.6vw, 5rem);
+}
+
+.centerpiece .host-svg {
+  max-width: 30rem;
+}
+
+@media (max-width: 56rem) {
+  .hero-copy {
+    padding-bottom: 5.2rem;
+  }
+}
