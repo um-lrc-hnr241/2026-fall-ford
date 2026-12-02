@@ -4147,3 +4147,210 @@ main .hosts {
     padding-bottom: 5.2rem;
   }
 }
+
+/* ---------- journal: bookshelf + page-flip reader ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bookshelf-wrap {
+  padding-top: 2.5rem;
+  padding-bottom: 1rem;
+}
+
+.bookshelf {
+  position: relative;
+  padding: 2rem 1.5rem 0;
+  border: 3px double var(--line);
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #0d1016, #151820);
+}
+
+.bookshelf-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.6vw, 1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.25s ease;
+}
+
+.book:hover,
+.book:focus-visible,
+.book[aria-expanded="true"] {
+  transform: translateY(-14px);
+}
+
+.book:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.book-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: clamp(3.4rem, 9vw, 5.5rem);
+  height: clamp(13rem, 30vw, 18rem);
+  padding: 1rem 0.3rem;
+  border-radius: 3px 3px 0 0;
+  border: 1px solid rgb(223 228 236 / 25%);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 35%), transparent 18%, transparent 82%, rgb(0 0 0 / 35%)),
+    var(--spine, #1b2a44);
+  box-shadow: inset 0 4px 0 rgb(223 228 236 / 18%), inset 0 -4px 0 rgb(223 228 236 / 18%);
+}
+
+.book-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+  letter-spacing: 0.08em;
+  color: var(--bone);
+}
+
+.book-role {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+li:nth-child(1) > .book { --spine: #1b2a44; }
+li:nth-child(2) > .book { --spine: #3a2f26; }
+li:nth-child(3) > .book { --spine: #2b3a36; }
+li:nth-child(4) > .book { --spine: #33263a; }
+li:nth-child(5) > .book { --spine: #3a2a2a; }
+li:nth-child(6) > .book { --spine: #2b2e34; }
+
+.shelf-board {
+  height: 1.1rem;
+  margin: 0 -1.5rem;
+  background: linear-gradient(180deg, #3a2f26, #1f1812);
+  border-top: 1px solid rgb(223 228 236 / 25%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 50%);
+}
+
+.jb-reader {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 3px double var(--line);
+  border-radius: 6px;
+  background: linear-gradient(170deg, #151820, var(--surface) 55%);
+}
+
+.jb-reader[hidden] { display: none; }
+
+.jb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.jb-bar .label { margin: 0; }
+
+.jb-close,
+.jb-arrow {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bone);
+  font: inherit;
+  cursor: pointer;
+}
+
+.jb-close:hover,
+.jb-arrow:hover:not(:disabled) { border-color: var(--gold); }
+
+.jb-arrow {
+  align-self: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.jb-arrow:disabled { opacity: 0.3; cursor: default; }
+
+.jb-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+
+.leaf-wrap {
+  perspective: 1800px;
+  min-height: 22rem;
+}
+
+.leaf {
+  min-height: 22rem;
+  padding: 2rem clamp(1.25rem, 4vw, 3rem);
+  border-radius: 2px 6px 6px 2px;
+  border-left: 6px solid var(--steel);
+  background: linear-gradient(100deg, #e9e4d6, #f4f0e4 8%, #f4f0e4);
+  color: #1c1a16;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 45%);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+.leaf h3 { margin: 0.2rem 0 0.8rem; color: #1c1a16; font-size: 1.9rem; }
+.leaf p { margin: 0 0 0.9rem; color: #2a2722; }
+.leaf .label { color: #6b6354; }
+.leaf .leaf-empty { color: #6b6354; font-style: italic; }
+
+.leaf.is-flipping-out { animation: leaf-out 0.28s ease-in forwards; }
+.leaf.is-flipping-in { animation: leaf-in 0.28s ease-out; }
+.leaf.is-flipping-out.is-back { animation-name: leaf-out-back; }
+.leaf.is-flipping-in.is-back { animation-name: leaf-in-back; }
+
+@keyframes leaf-out { to { transform: rotateY(-90deg); } }
+@keyframes leaf-in { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+@keyframes leaf-out-back { to { transform: rotateY(90deg); } }
+@keyframes leaf-in-back { from { transform: rotateY(-90deg); } to { transform: rotateY(0); } }
+
+.jb-count { margin: 1rem 0 0; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf.is-flipping-out, .leaf.is-flipping-in { animation: none; }
+  .book { transition: none; }
+}
+
+@media (max-width: 40rem) {
+  .jb-stage { grid-template-columns: 1fr 1fr; }
+  .leaf-wrap { grid-column: 1 / -1; grid-row: 1; }
+  .jb-prev { justify-self: start; }
+  .jb-next { justify-self: end; }
+}
+
+/* the shelf replaces the card grid when scripting is on; without it the cards stay as the readable fallback */
+.js .journal-data { display: none; }
+.js .bookshelf-wrap { display: block; }
+html:not(.js) .bookshelf-wrap { display: none; }

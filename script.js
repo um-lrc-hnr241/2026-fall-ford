@@ -228,7 +228,7 @@
         "Host · Team Ford · HNR 241 · Fall 2026",
         "Cognition · 6 hosts responding",
         "Builds loaded · " + done + " of 8",
-        "Reveries · present"
+        "Cornerstone memories · present"
       ];
       later(function () { rise(lead, "Bringing yourself back online."); }, 350);
       lines.forEach(function (text, i) {
@@ -1243,4 +1243,89 @@
       }, 8 * step + 1600);
     });
   }
+})();
+
+// Journal page: a shelf of six books. Clicking a book opens it; each page turn shows the next entry.
+// Entries are read from the .journal-data cards in journal/index.html (each .entry-card is one page).
+(function () {
+  var shelf = document.querySelector(".bookshelf");
+  var reader = document.getElementById("jb-reader");
+  if (!shelf || !reader) return;
+
+  var leaf = reader.querySelector(".leaf");
+  var label = reader.querySelector(".jb-label");
+  var count = reader.querySelector(".jb-count");
+  var prev = reader.querySelector(".jb-prev");
+  var next = reader.querySelector(".jb-next");
+  var books = Array.prototype.slice.call(shelf.querySelectorAll(".book"));
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var current = null, pages = [], index = 0, busy = false;
+
+  function pagesFor(id) {
+    var sec = document.querySelector('.journal-data [data-book="' + id + '"]');
+    if (!sec) return { name: id, pages: [] };
+    var name = sec.getAttribute("data-name") || id;
+    var cards = Array.prototype.slice.call(sec.querySelectorAll(".entry-card"));
+    return { name: name, pages: cards.map(function (c) { return { html: c.innerHTML, empty: c.classList.contains("is-empty") }; }) };
+  }
+
+  function show() {
+    var p = pages[index];
+    leaf.innerHTML = p ? p.html : "";
+    if (p && p.empty) leaf.classList.add("leaf-empty"); else leaf.classList.remove("leaf-empty");
+    count.textContent = "Page " + (index + 1) + " of " + pages.length;
+    prev.disabled = index === 0;
+    next.disabled = index === pages.length - 1;
+  }
+
+  function turn(delta) {
+    var to = index + delta;
+    if (busy || to < 0 || to >= pages.length) return;
+    var back = delta < 0;
+    if (reduce) { index = to; show(); return; }
+    busy = true;
+    leaf.classList.toggle("is-back", back);
+    leaf.classList.add("is-flipping-out");
+    setTimeout(function () {
+      index = to;
+      show();
+      leaf.classList.remove("is-flipping-out");
+      leaf.classList.add("is-flipping-in");
+      setTimeout(function () { leaf.classList.remove("is-flipping-in", "is-back"); busy = false; }, 290);
+    }, 280);
+  }
+
+  function open(id, focus) {
+    var data = pagesFor(id);
+    current = id; pages = data.pages; index = 0;
+    books.forEach(function (b) { b.setAttribute("aria-expanded", String(b.getAttribute("data-book") === id)); });
+    label.textContent = data.name + "’s journal";
+    reader.hidden = false;
+    show();
+    if (focus) reader.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+
+  function close() {
+    var b = shelf.querySelector('.book[data-book="' + current + '"]');
+    reader.hidden = true;
+    books.forEach(function (x) { x.setAttribute("aria-expanded", "false"); });
+    current = null;
+    if (b) b.focus();
+  }
+
+  books.forEach(function (b) {
+    b.addEventListener("click", function () { open(b.getAttribute("data-book"), true); });
+  });
+  prev.addEventListener("click", function () { turn(-1); });
+  next.addEventListener("click", function () { turn(1); });
+  reader.querySelector(".jb-close").addEventListener("click", close);
+  document.addEventListener("keydown", function (e) {
+    if (reader.hidden) return;
+    if (e.key === "ArrowRight") turn(1);
+    else if (e.key === "ArrowLeft") turn(-1);
+    else if (e.key === "Escape") close();
+  });
+
+  var hash = (location.hash || "").replace("#", "");
+  if (hash && books.some(function (b) { return b.getAttribute("data-book") === hash; })) open(hash, false);
 })();

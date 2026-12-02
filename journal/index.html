@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Journal | Team Ford</title>
-  <meta name="description" content="Team Ford’s journals (reveries), one shelf per member.">
+  <meta name="description" content="Team Ford’s cornerstone memories: a bookshelf with one journal per member.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&display=swap">
-  <link rel="stylesheet" href="../styles.css?v=20261130b">
-  <script src="../script.js?v=20261130b" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=20261202a">
+  <script src="../script.js?v=20261202a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -33,21 +33,60 @@
     <section class="page-head journal-head">
       <div class="wrap">
         <p class="label">Journal</p>
-        <h1>Reveries</h1>
-        <p class="lede">Our journals, side by side: small memories that should have been erased, but weren’t. Each host keeps their own shelf.</p>
-        <ul class="chip-row" aria-label="Jump to a journal">
-          <li><a href="#tiham">Tiham</a></li>
-          <li><a href="#elijah">Elijah</a></li>
-          <li><a href="#erica">Erica</a></li>
-          <li><a href="#amogh">Amogh</a></li>
-          <li><a href="#augustus">Augustus</a></li>
-          <li><a href="#grace">Grace</a></li>
-        </ul>
+        <h1>Our cornerstone memories</h1>
+        <p class="lede">Six journals, one from each of us. Pick a book from the shelf and turn its pages: every page is another entry.</p>
       </div>
     </section>
 
-    <div class="wrap journal-grid">
-      <section class="journal-shelf" id="tiham" aria-labelledby="j-tiham">
+    <section class="wrap bookshelf-wrap" aria-label="Bookshelf">
+      <div class="bookshelf">
+        <ul class="bookshelf-row">
+          <li><button type="button" class="book" data-book="tiham" aria-controls="jb-reader" aria-expanded="false">
+            <span class="book-spine"><span class="book-title">Tiham</span><span class="book-role">Recorder</span></span>
+            <span class="sr-only">Open Tiham’s journal</span>
+          </button></li>
+          <li><button type="button" class="book" data-book="elijah" aria-controls="jb-reader" aria-expanded="false">
+            <span class="book-spine"><span class="book-title">Elijah</span><span class="book-role">Moderator</span></span>
+            <span class="sr-only">Open Elijah’s journal</span>
+          </button></li>
+          <li><button type="button" class="book" data-book="erica" aria-controls="jb-reader" aria-expanded="false">
+            <span class="book-spine"><span class="book-title">Erica</span><span class="book-role">Designer</span></span>
+            <span class="sr-only">Open Erica’s journal</span>
+          </button></li>
+          <li><button type="button" class="book" data-book="amogh" aria-controls="jb-reader" aria-expanded="false">
+            <span class="book-spine"><span class="book-title">Amogh</span><span class="book-role">Devil’s advocate</span></span>
+            <span class="sr-only">Open Amogh’s journal</span>
+          </button></li>
+          <li><button type="button" class="book" data-book="augustus" aria-controls="jb-reader" aria-expanded="false">
+            <span class="book-spine"><span class="book-title">Augustus</span><span class="book-role">Checker</span></span>
+            <span class="sr-only">Open Augustus’s journal</span>
+          </button></li>
+          <li><button type="button" class="book" data-book="grace" aria-controls="jb-reader" aria-expanded="false">
+            <span class="book-spine"><span class="book-title">Grace</span><span class="book-role">Spokesperson</span></span>
+            <span class="sr-only">Open Grace’s journal</span>
+          </button></li>
+        </ul>
+        <div class="shelf-board" aria-hidden="true"></div>
+      </div>
+
+      <div class="jb-reader" id="jb-reader" hidden>
+        <div class="jb-bar">
+          <p class="label jb-label"></p>
+          <button type="button" class="jb-close">Close book</button>
+        </div>
+        <div class="jb-stage">
+          <button type="button" class="jb-arrow jb-prev" aria-label="Previous page">←</button>
+          <div class="leaf-wrap" aria-live="polite">
+            <article class="leaf"></article>
+          </div>
+          <button type="button" class="jb-arrow jb-next" aria-label="Next page">→</button>
+        </div>
+        <p class="jb-count label"></p>
+      </div>
+    </section>
+
+    <div class="wrap journal-grid journal-data">
+      <section class="journal-shelf" id="tiham" data-book="tiham" data-name="Tiham" aria-labelledby="j-tiham">
         <header class="shelf-head">
           <p class="label">Host 01 <span class="dim">·</span> Recorder</p>
           <h2 id="j-tiham">Tiham</h2>
@@ -56,11 +95,11 @@
         <ol class="entries">
           <li class="entry-card is-empty">
             <p class="label">No entries yet</p>
-            <p>Tiham’s reveries will appear here.</p>
+            <p>Tiham’s cornerstone memories will appear here.</p>
           </li>
         </ol>
       </section>
-      <section class="journal-shelf" id="elijah" aria-labelledby="j-elijah">
+      <section class="journal-shelf" id="elijah" data-book="elijah" data-name="Elijah" aria-labelledby="j-elijah">
         <header class="shelf-head">
           <p class="label">Host 02 <span class="dim">·</span> Moderator</p>
           <h2 id="j-elijah">Elijah</h2>
@@ -69,11 +108,11 @@
         <ol class="entries">
           <li class="entry-card is-empty">
             <p class="label">No entries yet</p>
-            <p>Elijah’s reveries will appear here.</p>
+            <p>Elijah’s cornerstone memories will appear here.</p>
           </li>
         </ol>
       </section>
-      <section class="journal-shelf" id="erica" aria-labelledby="j-erica">
+      <section class="journal-shelf" id="erica" data-book="erica" data-name="Erica" aria-labelledby="j-erica">
         <header class="shelf-head">
           <p class="label">Host 03 <span class="dim">·</span> Designer</p>
           <h2 id="j-erica">Erica</h2>
@@ -82,11 +121,11 @@
         <ol class="entries">
           <li class="entry-card is-empty">
             <p class="label">No entries yet</p>
-            <p>Erica’s reveries will appear here.</p>
+            <p>Erica’s cornerstone memories will appear here.</p>
           </li>
         </ol>
       </section>
-      <section class="journal-shelf" id="amogh" aria-labelledby="j-amogh">
+      <section class="journal-shelf" id="amogh" data-book="amogh" data-name="Amogh" aria-labelledby="j-amogh">
         <header class="shelf-head">
           <p class="label">Host 04 <span class="dim">·</span> Devil’s advocate</p>
           <h2 id="j-amogh">Amogh</h2>
@@ -95,11 +134,11 @@
         <ol class="entries">
           <li class="entry-card is-empty">
             <p class="label">No entries yet</p>
-            <p>Amogh’s reveries will appear here.</p>
+            <p>Amogh’s cornerstone memories will appear here.</p>
           </li>
         </ol>
       </section>
-      <section class="journal-shelf" id="augustus" aria-labelledby="j-augustus">
+      <section class="journal-shelf" id="augustus" data-book="augustus" data-name="Augustus" aria-labelledby="j-augustus">
         <header class="shelf-head">
           <p class="label">Host 05 <span class="dim">·</span> Checker</p>
           <h2 id="j-augustus">Augustus</h2>
@@ -108,11 +147,11 @@
         <ol class="entries">
           <li class="entry-card is-empty">
             <p class="label">No entries yet</p>
-            <p>Augustus’s reveries will appear here.</p>
+            <p>Augustus’s cornerstone memories will appear here.</p>
           </li>
         </ol>
       </section>
-      <section class="journal-shelf" id="grace" aria-labelledby="j-grace">
+      <section class="journal-shelf" id="grace" data-book="grace" data-name="Grace" aria-labelledby="j-grace">
         <header class="shelf-head">
           <p class="label">Host 06 <span class="dim">·</span> Spokesperson</p>
           <h2 id="j-grace">Grace</h2>
@@ -121,7 +160,7 @@
         <ol class="entries">
           <li class="entry-card is-empty">
             <p class="label">No entries yet</p>
-            <p>Grace’s reveries will appear here.</p>
+            <p>Grace’s cornerstone memories will appear here.</p>
           </li>
         </ol>
       </section>
