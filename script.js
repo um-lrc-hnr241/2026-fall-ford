@@ -1,3 +1,56 @@
+/* Shared labyrinth: five walls, one winding path from the edge (I) to the centre (V). */
+var FordMaze = (function () {
+  var roman = ["", "I", "II", "III", "IV", "V"];
+  var names = ["", "Reflection", "The Hosts", "The Builds", "The Memories", "The Centre"];
+  var walls = [95, 77, 59, 41, 23];          /* wall radii, outside in */
+  var lanes = [86, 68, 50, 32];              /* corridors I-IV; V is the centre */
+  var gates = [180, 60, 250, 120, 320];      /* opening in each wall (deg, 0 = top, clockwise) */
+  function pt(r, d) { var t = d * Math.PI / 180; return [(100 + r * Math.sin(t)).toFixed(2), (100 - r * Math.cos(t)).toFixed(2)]; }
+  function cw(a, b) { return ((b - a) % 360 + 360) % 360; }
+
+  /* walls with a gap at each gate */
+  var wallD = walls.map(function (r, i) {
+    var half = (9 / r) * 180 / Math.PI, s = pt(r, gates[i] + half), e = pt(r, gates[i] - half);
+    return "M" + s + " A" + r + " " + r + " 0 1 1 " + e;
+  }).join(" ");
+  /* a few short spurs so it reads as a maze, not as rings */
+  var spurs = [[95, 77, 100], [95, 77, 145], [77, 59, 300], [77, 59, 20], [59, 41, 165], [59, 41, 215], [41, 23, 20], [41, 23, 80]];
+  wallD += spurs.map(function (s) { return " M" + pt(s[0], s[2]) + " L" + pt(s[1], s[2]); }).join("");
+
+  /* the one true path, and the length walked by the end of each stage */
+  var d = "M" + pt(108, gates[0]), len = 0, ends = [0];
+  var prevR = 108;
+  for (var i = 0; i < 4; i++) {
+    var r = lanes[i], a = gates[i], b = gates[i + 1], sweep = cw(a, b);
+    d += " L" + pt(r, a); len += prevR - r;
+    d += " A" + r + " " + r + " 0 " + (sweep > 180 ? 1 : 0) + " 1 " + pt(r, b); len += r * sweep * Math.PI / 180;
+    ends.push(len); prevR = r;
+  }
+  d += " L100 100"; len += prevR; ends.push(len);
+  /* where each stage's label sits: halfway along its corridor */
+  function labelAt(k) { if (k === 5) return ["100", "100"]; return pt(lanes[k - 1], gates[k - 1] + cw(gates[k - 1], gates[k]) / 2); }
+
+  function svg(upTo, opts) {
+    opts = opts || {};
+    var stage = opts.here || 0;
+    var lit = ends[upTo], here = upTo === 5 ? ["100", "100"] : pt(lanes[upTo - 1], gates[upTo]);
+    var marks = "";
+    for (var k = 1; k <= 5; k++) {
+      var p = labelAt(k), cls = "mz-num" + (k <= upTo ? " is-lit" : "") + (k === stage ? " is-here" : "");
+      var t = '<text class="' + cls + '" x="' + p[0] + '" y="' + p[1] + '">' + roman[k] + "</text>";
+      marks += opts.links ? '<a href="' + opts.links[k] + '" aria-label="' + roman[k] + " " + names[k] + '">' + t + "</a>" : t;
+    }
+    return '<svg class="mz" viewBox="-6 -6 212 212" aria-hidden="' + (opts.links ? "false" : "true") + '" role="' + (opts.links ? "group" : "presentation") + '">' +
+      '<circle class="mz-floor" cx="100" cy="100" r="95"/>' +
+      '<path class="mz-walls" d="' + wallD + '"/>' +
+      '<path class="mz-path" d="' + d + '" style="--lit:' + lit.toFixed(1) + ";--next:" + ends[Math.min(upTo + 1, 5)].toFixed(1) + ";--all:" + len.toFixed(1) + '"/>' +
+      '<circle class="mz-core" cx="100" cy="100" r="7"/>' +
+      '<circle class="mz-here" cx="' + here[0] + '" cy="' + here[1] + '" r="4.2"/>' + marks + "</svg>";
+  }
+
+  return { svg: svg, ends: ends, len: len, roman: roman, names: names };
+})();
+
 // Team Ford · the nested host.
 // Without this file the page still works: every build card is listed and every link works.
 // With it: layers light up by due date, clicking a layer or a note sounds that note and
@@ -29,10 +82,11 @@
     boot.setAttribute("aria-label", "Intro");
     boot.innerHTML =
       '<div class="boot-lid boot-lid-top"></div><div class="boot-lid boot-lid-bottom"></div>' +
+      '<div class="boot-maze" aria-hidden="true">' + FordMaze.svg(5, { intro: true }) + '<div class="boot-bloom"></div></div>' +
       '<div class="boot-flash" aria-hidden="true"></div>' +
       '<div class="boot-gate">' +
       '  <p class="boot-kicker">Team Ford · HNR 241</p>' +
-      '  <button class="boot-enter" type="button"><span>Enter the park</span></button>' +
+      '  <button class="boot-enter" type="button"><span>Enter the maze</span></button>' +
       '  <button class="boot-silent" type="button">Enter silently</button>' +
       '  <p class="boot-note">Best with sound on</p>' +
       "</div>" +
@@ -1386,52 +1440,7 @@
   document.documentElement.style.setProperty("--depth", stage);
   document.body.classList.add("is-depth-" + stage);
 
-  var roman = ["", "I", "II", "III", "IV", "V"];
-  var names = ["", "Reflection", "The Hosts", "The Builds", "The Memories", "The Centre"];
-  var walls = [95, 77, 59, 41, 23];          /* wall radii, outside in */
-  var lanes = [86, 68, 50, 32];              /* corridors I-IV; V is the centre */
-  var gates = [180, 60, 250, 120, 320];      /* opening in each wall (deg, 0 = top, clockwise) */
-  function pt(r, d) { var t = d * Math.PI / 180; return [(100 + r * Math.sin(t)).toFixed(2), (100 - r * Math.cos(t)).toFixed(2)]; }
-  function cw(a, b) { return ((b - a) % 360 + 360) % 360; }
-
-  /* walls with a gap at each gate */
-  var wallD = walls.map(function (r, i) {
-    var half = (9 / r) * 180 / Math.PI, s = pt(r, gates[i] + half), e = pt(r, gates[i] - half);
-    return "M" + s + " A" + r + " " + r + " 0 1 1 " + e;
-  }).join(" ");
-  /* a few short spurs so it reads as a maze, not as rings */
-  var spurs = [[95, 77, 100], [95, 77, 145], [77, 59, 300], [77, 59, 20], [59, 41, 165], [59, 41, 215], [41, 23, 20], [41, 23, 80]];
-  wallD += spurs.map(function (s) { return " M" + pt(s[0], s[2]) + " L" + pt(s[1], s[2]); }).join("");
-
-  /* the one true path, and the length walked by the end of each stage */
-  var d = "M" + pt(108, gates[0]), len = 0, ends = [0];
-  var prevR = 108;
-  for (var i = 0; i < 4; i++) {
-    var r = lanes[i], a = gates[i], b = gates[i + 1], sweep = cw(a, b);
-    d += " L" + pt(r, a); len += prevR - r;
-    d += " A" + r + " " + r + " 0 " + (sweep > 180 ? 1 : 0) + " 1 " + pt(r, b); len += r * sweep * Math.PI / 180;
-    ends.push(len); prevR = r;
-  }
-  d += " L100 100"; len += prevR; ends.push(len);
-  /* where each stage's label sits: halfway along its corridor */
-  function labelAt(k) { if (k === 5) return ["100", "100"]; return pt(lanes[k - 1], gates[k - 1] + cw(gates[k - 1], gates[k]) / 2); }
-
-  function svg(upTo, opts) {
-    opts = opts || {};
-    var lit = ends[upTo], here = upTo === 5 ? ["100", "100"] : pt(lanes[upTo - 1], gates[upTo]);
-    var marks = "";
-    for (var k = 1; k <= 5; k++) {
-      var p = labelAt(k), cls = "mz-num" + (k <= upTo ? " is-lit" : "") + (k === stage ? " is-here" : "");
-      var t = '<text class="' + cls + '" x="' + p[0] + '" y="' + p[1] + '">' + roman[k] + "</text>";
-      marks += opts.links ? '<a href="' + opts.links[k] + '" aria-label="' + roman[k] + " " + names[k] + '">' + t + "</a>" : t;
-    }
-    return '<svg class="mz" viewBox="-6 -6 212 212" aria-hidden="' + (opts.links ? "false" : "true") + '" role="' + (opts.links ? "group" : "presentation") + '">' +
-      '<circle class="mz-floor" cx="100" cy="100" r="95"/>' +
-      '<path class="mz-walls" d="' + wallD + '"/>' +
-      '<path class="mz-path" d="' + d + '" style="--lit:' + lit.toFixed(1) + ";--next:" + ends[Math.min(upTo + 1, 5)].toFixed(1) + ";--all:" + len.toFixed(1) + '"/>' +
-      '<circle class="mz-core" cx="100" cy="100" r="7"/>' +
-      '<circle class="mz-here" cx="' + here[0] + '" cy="' + here[1] + '" r="4.2"/>' + marks + "</svg>";
-  }
+  var roman = FordMaze.roman, names = FordMaze.names, svg = function (u, o) { o = o || {}; o.here = stage; return FordMaze.svg(u, o); };
 
   /* 1. the gate at the foot of each page */
   var np = document.querySelector(".next-page a");
