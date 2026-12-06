@@ -4946,6 +4946,36 @@ body::before {
 .centre-hero--lantern .lede { margin-inline: auto; color: rgb(225 230 240 / 82%); }
 .centre-hero--lantern .lede::after { content: "Move your light across the walls."; display: block; margin-top: 2rem; font-family: var(--font-label); letter-spacing: .24em; font-size: .78rem; text-transform: uppercase; color: rgb(255 228 190 / 55%); }
 @media (hover: none) { .centre-hero--lantern .lede::after { content: "Touch the dark to read the walls."; } }
-@media (max-width: 760px) {
+@media (min-width: 0px) {
   .centre-hero--lantern .centre-copy::before { inset: -2% -30%; background: radial-gradient(closest-side, rgb(4 5 9 / 96%) 55%, rgb(4 5 9 / 75%) 80%, transparent); }
 }
+
+/* centre, v2: ignition, flares, and the lines you have read */
+.centre-hero--lantern { --fx: 50%; --fy: 42%; --fr: 0px; --fa: 0; }
+.lantern-lit {
+  -webkit-mask-image:
+    radial-gradient(circle clamp(200px, 30vmax, 440px) at var(--lx) var(--ly), #000 0, #000 30%, rgb(0 0 0 / 45%) 60%, transparent 100%),
+    radial-gradient(circle var(--fr) at var(--fx) var(--fy), rgb(0 0 0 / var(--fa)) 0, rgb(0 0 0 / var(--fa)) 55%, transparent 100%);
+          mask-image:
+    radial-gradient(circle clamp(200px, 30vmax, 440px) at var(--lx) var(--ly), #000 0, #000 30%, rgb(0 0 0 / 45%) 60%, transparent 100%),
+    radial-gradient(circle var(--fr) at var(--fx) var(--fy), rgb(0 0 0 / var(--fa)) 0, rgb(0 0 0 / var(--fa)) 55%, transparent 100%);
+}
+.lantern-glow::after {
+  content: ""; position: absolute; inset: 0; opacity: var(--fa);
+  background: radial-gradient(circle var(--fr) at var(--fx) var(--fy), rgb(255 220 170 / 16%), transparent 80%);
+}
+.lantern-words .lw { transition: color 1.2s ease, text-shadow 1.2s ease; }
+.lantern-words:not(.lantern-lit) .lw.is-found { color: rgb(245 232 205 / 34%); text-shadow: 0 0 14px rgb(255 214 160 / 18%); }
+.lantern-count {
+  position: absolute; left: 50%; bottom: clamp(1.2rem, 4vh, 2.4rem); translate: -50% 0; z-index: 3; margin: 0; width: max-content; max-width: 92vw; text-align: center;
+  font-family: var(--font-label); letter-spacing: .24em; font-size: .8rem; text-transform: uppercase; color: rgb(255 228 190 / 75%);
+  text-shadow: 0 0 12px #040509, 0 0 24px #040509;
+}
+/* every wall read: the centre wakes */
+.centre-hero--lantern h1::before { transition: box-shadow 1.6s ease, transform 1.6s cubic-bezier(.2,1.4,.3,1); }
+.centre-hero--lantern.is-awake h1::before {
+  transform: scale(1.7);
+  box-shadow: 0 0 18px 6px rgb(255 245 220 / 100%), 0 0 90px 30px rgb(255 214 160 / 55%), 0 0 260px 110px rgb(170 190 240 / 25%);
+}
+.centre-hero--lantern.is-awake .lantern-words:not(.lantern-lit) .lw { color: rgb(245 232 205 / 30%); }
+.centre-hero--lantern.is-awake .lantern-count { color: #fff3dc; }

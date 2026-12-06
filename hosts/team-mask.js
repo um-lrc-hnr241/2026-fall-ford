@@ -1,4 +1,4 @@
-/* Team Ford: the porcelain mask (concept by Erica).
+/* Team Ford: the porcelain mask.
    Six plates, one per host. Hover lifts a plate, click opens that host's page.
    "Take the mask off" pulls the plates apart: behind them there is nothing,
    only the light that ran through the seams (Build 6). Falls back to the flat

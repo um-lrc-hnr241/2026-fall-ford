@@ -1635,10 +1635,56 @@ var FordMaze = (function () {
   }
   hero.addEventListener("pointermove", move);
   hero.addEventListener("touchmove", move, { passive: true });
+
+  /* flares: the walls ignite on arrival, and a click or tap throws light where you point */
+  function flare(fx, fy, max, dur, mark) {
+    var s0 = performance.now();
+    hero.style.setProperty("--fx", (fx * 100) + "%"); hero.style.setProperty("--fy", (fy * 100) + "%");
+    (function f(now) {
+      var p = Math.min((now - s0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      hero.style.setProperty("--fr", (e * max).toFixed(1) + "px");
+      hero.style.setProperty("--fa", (p < 0.35 ? 1 : 1 - (p - 0.35) / 0.65).toFixed(3));
+      if (p < 1) requestAnimationFrame(f); else hero.style.setProperty("--fa", "0");
+      if (mark && p > 0.15) found(fx, fy, Math.max(e * max * 0.18, e * 95));
+    })(s0);
+  }
+  hero.addEventListener("click", function (e) {
+    if (e.target.closest("a, button")) return;
+    var r = hero.getBoundingClientRect();
+    flare((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, Math.max(r.width, r.height) * 0.3, 1400, true);
+  });
+
+  /* every line your light falls on stays lit; read all seven and the centre wakes */
+  var base = box.querySelector(".lantern-words:not(.lantern-lit)");
+  var spans = Array.prototype.slice.call(base.querySelectorAll(".lw"));
+  var seen = {}, count = hero.querySelector(".lantern-count"), woke = false;
+  spans.forEach(function (sp, i) { sp.dataset.line = i % lines.length; });
+  function found(fx, fy, rad) {
+    var r = hero.getBoundingClientRect(), cx = r.left + fx * r.width, cy = r.top + fy * r.height, hit = false;
+    spans.forEach(function (sp) {
+      if (sp.classList.contains("is-found")) return;
+      var rs = sp.getClientRects();
+      for (var k = 0; k < Math.min(rs.length, 1); k++) {
+        var b = rs[k], dx = Math.max(b.left - cx, 0, cx - b.right), dy = Math.max(b.top - cy, 0, cy - b.bottom);
+        if (dx * dx + dy * dy < rad * rad) { sp.classList.add("is-found"); seen[sp.dataset.line] = 1; hit = true; break; }
+      }
+    });
+    if (!hit) return;
+    var n = Object.keys(seen).length;
+    if (count && !woke) count.textContent = n < lines.length ? "Lines found · " + n + " of " + lines.length : "";
+    if (n >= lines.length && !woke) {
+      woke = true;
+      hero.classList.add("is-awake");
+      if (count) count.textContent = "You have read every wall. Now walk on: this is where they led.";
+    }
+  }
+  var lastScan = 0;
+  setTimeout(function () { flare(0.5, 0.42, Math.hypot(hero.offsetWidth, hero.offsetHeight) * 0.6, 2600); }, 350);
   if (reduce) { set(); return; }
   (function tick(now) {
     if (!user) { var s = (now - t0) / 1000; tx = 0.5 + 0.32 * Math.sin(s * 0.23); ty = 0.48 + 0.26 * Math.sin(s * 0.37 + 1.2); }
     x += (tx - x) * 0.08; y += (ty - y) * 0.08; set();
+    if (user && now - lastScan > 140) { lastScan = now; found(x, y, Math.min(Math.max(hero.offsetWidth, hero.offsetHeight) * 0.3, 440) * 0.22); }
     requestAnimationFrame(tick);
   })(t0);
 })();
