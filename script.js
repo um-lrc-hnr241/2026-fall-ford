@@ -1733,7 +1733,7 @@ var FordMaze = (function () {
     elijah: ["Elijah", "ears", "The ears"], amogh: ["Amogh", "imp", "The imp at the ear"],
     augustus: ["Augustus", "nose", "The nose"], grace: ["Grace", "mouth", "The mouth"]
   };
-  var photo = { tiham: 1, erica: 1, grace: 1, elijah: 1 };
+  var photo = { tiham: 1, erica: 1, grace: 1, elijah: 1, amogh: 1 };
   var me = H[id], wrap = head.querySelector(".wrap");
 
   function face(part) {
