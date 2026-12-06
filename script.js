@@ -85,11 +85,10 @@ var FordMaze = (function () {
       '<div class="boot-maze" aria-hidden="true">' + FordMaze.svg(5, { intro: true }) + '<div class="boot-bloom"></div></div>' +
       '<div class="boot-flash" aria-hidden="true"></div>' +
       '<div class="boot-gate">' +
-      '  <button class="boot-kicker boot-hosts" type="button" data-hint="Six hosts light up, then walk in together">Team Ford · HNR 241</button>' +
-      '  <button class="boot-enter" type="button" data-hint="The full cue: the path lights up to a rising score"><span>Enter the maze</span></button>' +
-      '  <button class="boot-silent" type="button" data-hint="No sound. One spark finds its own way to the centre">Enter silently</button>' +
-      '  <button class="boot-note boot-score" type="button" data-hint="Eight builds, eight notes, eight ripples on the water">Best with sound on</button>' +
-      '  <p class="boot-hint" aria-live="polite">Four ways in. Choose one.</p>' +
+      '  <button class="boot-kicker boot-hosts" type="button">Team Ford · HNR 241</button>' +
+      '  <button class="boot-enter" type="button"><span>Enter the maze</span></button>' +
+      '  <button class="boot-silent" type="button">Enter silently</button>' +
+      '  <button class="boot-note boot-score" type="button">Best with sound on</button>' +
       "</div>" +
       '<div class="boot-stage" aria-live="polite">' +
       '  <p class="boot-line boot-line-lead"></p>' +
@@ -478,11 +477,6 @@ var FordMaze = (function () {
     boot.querySelector(".boot-silent").addEventListener("click", runSilent);
     boot.querySelector(".boot-hosts").addEventListener("click", runHosts);
     boot.querySelector(".boot-score").addEventListener("click", runScore);
-    var hint = boot.querySelector(".boot-hint");
-    boot.querySelectorAll(".boot-gate [data-hint]").forEach(function (b) {
-      function show() { hint.textContent = b.getAttribute("data-hint"); hint.classList.add("is-live"); }
-      b.addEventListener("mouseenter", show); b.addEventListener("focus", show);
-    });
     boot.querySelector(".boot-skip").addEventListener("click", skip);
     // a click anywhere that isn't one of the gate's buttons skips
     boot.addEventListener("click", function (e) { if (!e.target.closest("button")) skip(); });
