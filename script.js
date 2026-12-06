@@ -1852,7 +1852,16 @@ var FordMaze = (function () {
   trig.className = "an-trigger";
   trig.setAttribute("aria-label", "Go below the park");
   trig.title = "Below the park (A)";
-  trig.innerHTML = '<span aria-hidden="true"></span>';
+  trig.innerHTML = '<span class="an-dia" aria-hidden="true"></span><span class="an-label" aria-hidden="true">Below the park<kbd>A</kbd></span>';
+  // once per visit, a whisper that something is down there
+  try {
+    if (!sessionStorage.getItem("ford-below-hint")) setTimeout(function () {
+      if (document.querySelector(".boot") || document.body.classList.contains("is-below")) return;
+      sessionStorage.setItem("ford-below-hint", "1");
+      trig.classList.add("is-whisper");
+      setTimeout(function () { trig.classList.remove("is-whisper"); }, 5200);
+    }, 14000);
+  } catch (e) {}
   document.body.appendChild(trig);
 
   var room = document.createElement("div");
@@ -2026,16 +2035,66 @@ var FordMaze = (function () {
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     var total = pos.length / 3;
 
+    /* each host's own part, traced in brighter wire on top of the face */
+    function P(u, v, dz) { var p = face(PI, u * PI, v * PI); return [p[0], p[1], p[2] + (dz || 0)]; }
+    function poly(pts, out) { for (var k = 0; k < pts.length - 1; k++) out.push(pts[k][0], pts[k][1], pts[k][2], pts[k + 1][0], pts[k + 1][1], pts[k + 1][2]); }
+    function curve(n, fn, out) { var pts = []; for (var k = 0; k <= n; k++) pts.push(fn(k / n)); poly(pts, out); }
+    function zc(y) { return face(PI, PI / 2, Math.acos(Math.max(-1, Math.min(1, y / 1.08))))[2]; }
+    var FEAT = {
+      tiham: function (o) { // the brain: folds across the forehead and a centre fissure
+        for (var k = 0; k < 5; k++) curve(48, function (t) { return P(0.27 + 0.46 * t, 0.15 + k * 0.034 + 0.011 * Math.sin(t * 38 + k * 1.7), 0.012); }, o);
+        curve(20, function (t) { return P(0.5 + 0.004 * Math.sin(t * 20), 0.11 + 0.21 * t, 0.016); }, o);
+      },
+      erica: function (o) { // the eyes: rings widening out from each eye
+        [0.385, 0.615].forEach(function (cx) { [1.4, 1.85, 2.35].forEach(function (sc) {
+          curve(44, function (t) { var a = t * 2 * PI; return P(cx + 0.058 * sc * Math.cos(a), 0.465 + 0.024 * sc * Math.sin(a) * (1 - 0.25 * Math.cos(a)), 0.012); }, o);
+        }); });
+      },
+      elijah: function (o) { // the ears: a rim and an inner fold on each side
+        [-1, 1].forEach(function (s) {
+          curve(30, function (t) { var a = -PI / 2 + PI * t; return [s * (0.79 + 0.15 * Math.cos(a)), -0.03 + 0.26 * Math.sin(a) * (Math.sin(a) > 0 ? 1.1 : 1), -0.03 - 0.05 * Math.cos(a)]; }, o);
+          curve(20, function (t) { var a = -PI / 2 + PI * t; return [s * (0.8 + 0.08 * Math.cos(a)), -0.02 + 0.15 * Math.sin(a), -0.02]; }, o);
+          curve(8, function (t) { return [s * (0.8 + 0.05 * t), -0.29 - 0.03 * Math.sin(t * PI), -0.03]; }, o);
+        });
+      },
+      amogh: function (o) { // the imp: two small horns and mischievous brows
+        [-1, 1].forEach(function (s) {
+          var tip = [s * 0.42, 1.27, 0.1];
+          [[s * 0.12, 1.0, 0.22, s * 0.2, 1.22, 0.18], [s * 0.3, 0.93, 0.16, s * 0.38, 1.08, 0.14]].forEach(function (c) {
+            curve(16, function (t) { var a = 1 - t; return [a * a * c[0] + 2 * a * t * c[3] + t * t * tip[0], a * a * c[1] + 2 * a * t * c[4] + t * t * tip[1], a * a * c[2] + 2 * a * t * c[5] + t * t * tip[2]]; }, o);
+          });
+        });
+        poly([P(0.32, 0.41, 0.02), P(0.445, 0.44, 0.02)], o); poly([P(0.68, 0.41, 0.02), P(0.555, 0.44, 0.02)], o);
+      },
+      augustus: function (o) { // the nose: bridge, ridge and base standing out from the face
+        function N(x, y, lift) { return [x, y, zc(y) + lift]; }
+        var L = function (y) { return 0.15 * Math.max(0, Math.min(1, (0.12 - y) / 0.36)); };
+        [-1, 1].forEach(function (s) { curve(14, function (t) { var y = 0.1 - 0.33 * t; return N(s * (0.03 + 0.06 * t), y, L(y) * 0.8); }, o); });
+        curve(14, function (t) { var y = 0.12 - 0.36 * t; return N(0, y, L(y)); }, o);
+        poly([N(-0.09, -0.23, 0.1), N(-0.04, -0.27, 0.12), N(0, -0.25, 0.15), N(0.04, -0.27, 0.12), N(0.09, -0.23, 0.1)], o);
+      },
+      grace: function (o) { // the mouth: full lips with a cupid's bow
+        curve(36, function (t) { var u = 0.42 + 0.16 * t, d = u - 0.5; return P(u, 0.651 - 2.2 * d * d + 0.006 * Math.exp(-(d / 0.022) * (d / 0.022)), 0.014); }, o);
+        curve(36, function (t) { var u = 0.42 + 0.16 * t, d = u - 0.5; return P(u, 0.668 + 0.016 * (1 - (d / 0.08) * (d / 0.08)) - 2.2 * d * d, 0.014); }, o);
+      }
+    };
+    var SHAPE = { tiham: [1, 1.04], erica: [1.03, 1], elijah: [0.97, 1.02], amogh: [0.93, 1.05], augustus: [1.05, 0.98], grace: [1, 1] };
+
     var masks = ORDER.map(function (k, i) {
-      var g = new THREE.Group();
+      var g = new THREE.Group(), inner = new THREE.Group();
+      inner.scale.set(SHAPE[k][0], SHAPE[k][1], 1);
       var mat = new THREE.LineBasicMaterial({ color: 0xcfdcf2, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
       var lines = new THREE.LineSegments(geo.clone(), mat);
       lines.geometry.setDrawRange(0, 0);
+      var fp = []; FEAT[k](fp);
+      var fgeo = new THREE.BufferGeometry(); fgeo.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3));
+      var fmat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+      var feat = new THREE.LineSegments(fgeo, fmat); feat.geometry.setDrawRange(0, 0);
       var hit = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
       hit.scale.set(0.95, 1.3, 1); hit.position.z = 0.3; hit.userData.i = i;
-      g.add(lines, hit);
+      inner.add(lines, feat, hit); g.add(inner);
       scene.add(g);
-      return { g: g, mat: mat, lines: lines, hit: hit, born: 0.25 * i, turn: 0, lift: 0 };
+      return { g: g, mat: mat, lines: lines, feat: feat, fmat: fmat, ftotal: fp.length / 3, hit: hit, born: 0.25 * i, turn: 0, lift: 0 };
     });
     var floor = new THREE.GridHelper(40, 60, 0x1b2a44, 0x111826);
     floor.position.y = -2.2; floor.material.transparent = true; floor.material.opacity = 0.5;
@@ -2048,14 +2107,14 @@ var FordMaze = (function () {
       renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px";
       camera.aspect = w / h;
       mobile = camera.aspect < 0.9;
-      camera.position.set(0, mobile ? 0.2 : 0.35, mobile ? 10.5 : 8);
+      camera.position.set(0, mobile ? 0.2 : 0.35, mobile ? 10.5 : 7.4);
       camera.lookAt(0, mobile ? 1.1 : 0.15, 0);
       camera.updateProjectionMatrix();
       layout = ORDER.map(function (k, i) {
-        if (mobile) return { x: (i % 3 - 1) * 1.1, y: i < 3 ? 3.15 : 1.55, z: 0, s: 0.4, r: -((i % 3) - 1) * 0.25 };
-        var o = i - 2.5, visW = 2 * 8 * Math.tan(17.5 * Math.PI / 180) * camera.aspect;
-        var sp = Math.min(1.45, (visW * 0.9 - 1) / 5), k = sp / 1.45;
-        return { x: o * sp, y: 0.85, z: -Math.abs(o) * 0.45 * k, s: 0.62 * Math.max(0.75, k), r: -o * 0.16 };
+        if (mobile) return { x: (i % 3 - 1) * 1.12, y: i < 3 ? 3.05 : 1.4, z: 0, s: 0.46, r: -((i % 3) - 1) * 0.25 };
+        var o = i - 2.5, visW = 2 * 7.4 * Math.tan(17.5 * Math.PI / 180) * camera.aspect;
+        var sp = Math.min(1.75, (visW * 0.94 - 1.3) / 5), k = sp / 1.75;
+        return { x: o * sp, y: 0.9, z: -Math.abs(o) * 0.45 * k, s: Math.min(0.8, sp * 0.5), r: -o * 0.16 };
       });
     }
     new ResizeObserver(place).observe(stageEl); place();
@@ -2079,18 +2138,22 @@ var FordMaze = (function () {
         var L = layout[i], on = sel === i, near = on || hov === i;
         var drawn = reduce ? 1 : Math.max(0, Math.min(1, (t - m.born) / 1.6));
         m.lines.geometry.setDrawRange(0, Math.floor(total * drawn / 2) * 2);
+        var fd = reduce ? 1 : Math.max(0, Math.min(1, (t - m.born - 1.3) / 0.9));
+        m.feat.geometry.setDrawRange(0, Math.floor(m.ftotal * fd / 2) * 2);
         m.lift += ((on ? 1 : 0) - m.lift) * Math.min(1, dt * 5);
         var target = sel < 0 ? (near ? 0.95 : 0.55) : on ? 1 : near ? 0.5 : 0.16;
         m.mat.opacity += (target - m.mat.opacity) * Math.min(1, dt * 6);
+        var pulse = reduce ? 0 : 0.12 * Math.sin(t * 2.2 + i);
+        m.fmat.opacity = Math.min(1, m.mat.opacity * 1.5 + 0.1 + pulse);
         var sway = reduce ? 0 : Math.sin(t * 0.7 + i * 1.3) * 0.05;
         m.g.position.set(L.x, L.y + m.lift * 0.12 + (reduce ? 0 : Math.sin(t * 0.9 + i) * 0.03), L.z + m.lift * (mobile ? 0.3 : 0.9));
         m.g.rotation.set(0, L.r * (1 - m.lift) + sway * (1 - m.lift), 0);
-        m.g.scale.setScalar(L.s * (1 + m.lift * 0.18));
+        m.g.scale.setScalar(L.s * (1 + m.lift * (mobile ? 0.06 : 0.18)));
       });
       renderer.render(scene, camera);
       // labels under each mask
       masks.forEach(function (m, i) {
-        v.set(0, -1.2, 0).applyMatrix4(m.g.matrixWorld).project(camera);
+        v.set(0, -1.25, 0).applyMatrix4(m.g.matrixWorld).project(camera);
         tags[i].style.transform = "translate(-50%, 0) translate(" + ((v.x + 1) / 2 * stageEl.clientWidth).toFixed(1) + "px," + ((1 - v.y) / 2 * stageEl.clientHeight).toFixed(1) + "px)";
       });
       raf = requestAnimationFrame(tick);
