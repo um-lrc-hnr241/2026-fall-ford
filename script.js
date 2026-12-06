@@ -85,7 +85,8 @@ var FordMaze = (function () {
       '<div class="boot-maze" aria-hidden="true">' + FordMaze.svg(5, { intro: true }) + '<div class="boot-bloom"></div></div>' +
       '<div class="boot-flash" aria-hidden="true"></div>' +
       '<div class="boot-gate">' +
-      '  <button class="boot-kicker boot-hosts" type="button">Team Ford · HNR 241</button>' +
+      '  <p class="boot-kicker">HNR 241 · Fall 2026</p>' +
+      '  <p class="boot-name">Team Ford</p>' +
       '  <button class="boot-enter" type="button"><span>Enter the maze</span></button>' +
       '  <button class="boot-silent" type="button">Enter silently</button>' +
       '  <button class="boot-note boot-score" type="button">Best with sound on</button>' +
@@ -387,32 +388,6 @@ var FordMaze = (function () {
       finale(5000);
     }
 
-    // Team Ford · HNR 241: six hosts light up one by one, then send their light to the centre.
-    function runHosts() {
-      boot.classList.add("is-running", "mode-hosts");
-      var hosts = [["Tiham", "Recorder", 86, 300], ["Elijah", "Moderator", 86, 60], ["Erica", "Designer", 68, 180],
-                   ["Amogh", "Devil’s advocate", 50, 250], ["Augustus", "Checker", 50, 110], ["Grace", "Spokesperson", 68, 0]];
-      var notes = [220, 261.63, 293.66, 329.63, 392, 440];
-      var g = el("g", { "class": "boot-hosts-layer" });
-      hosts.forEach(function (h, i) {
-        var t = h[3] * Math.PI / 180, x = 100 + h[2] * Math.sin(t), y = 100 - h[2] * Math.cos(t);
-        var beam = el("line", { "class": "bh-beam", x1: x, y1: y, x2: 100, y2: 100, pathLength: "1" });
-        var dot = el("circle", { "class": "bh-dot", cx: x, cy: y, r: "3" });
-        var name = el("text", { "class": "bh-name", x: x, y: y - 6.5 }); name.textContent = h[0];
-        var role = el("text", { "class": "bh-role", x: x, y: y + 9.5 }); role.textContent = h[1];
-        var one = el("g", { "class": "bh", style: "--i:" + i });
-        one.appendChild(beam); one.appendChild(dot); one.appendChild(name); one.appendChild(role);
-        g.appendChild(one);
-        later(function () { one.classList.add("is-on"); bell(notes[i], 0, 0.22, 2.4); }, 450 + i * 520);
-      });
-      mzSvg.appendChild(g);
-      caption("Six hosts.", 300, 3500);
-      later(function () { boot.classList.add("is-converging"); }, 3750);
-      caption("One mind.", 3900);
-      later(function () { boom(0); }, 4700);
-      finale(4700);
-    }
-
     // Best with sound on: the eight builds as eight notes, each a drop on the water.
     function runScore() {
       boot.classList.add("is-running", "mode-score");
@@ -475,7 +450,6 @@ var FordMaze = (function () {
 
     boot.querySelector(".boot-enter").addEventListener("click", function () { run(true); });
     boot.querySelector(".boot-silent").addEventListener("click", runSilent);
-    boot.querySelector(".boot-hosts").addEventListener("click", runHosts);
     boot.querySelector(".boot-score").addEventListener("click", runScore);
     boot.querySelector(".boot-skip").addEventListener("click", skip);
     // a click anywhere that isn't one of the gate's buttons skips

@@ -4793,3 +4793,13 @@ body[data-stage="0"]::after, body:not([data-stage])::after { display: none; }
 @keyframes ripple-out { 0% { scale: .4; opacity: 1; } 100% { scale: 13; opacity: 0; stroke-width: .3; } }
 .boot.mode-score .boot-maze .mz-walls { animation: boot-walls 2.8s .2s cubic-bezier(.4,0,.2,1) forwards, walls-shimmer .52s .4s 8 ease-out; }
 @keyframes walls-shimmer { 0% { stroke: rgb(235 242 255 / 85%); } 100% { stroke: rgb(185 202 235 / 50%); } }
+
+/* Gate title (Dec 6): Team Ford as the name over the three ways in */
+.boot-gate .boot-kicker { margin: 0; letter-spacing: .32em; }
+.boot-name {
+  margin: 0 0 1.4rem; font-family: var(--font-display); font-weight: 400; line-height: .95;
+  font-size: clamp(3.4rem, 13vw, 7.5rem); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  color: var(--bone); text-shadow: 0 0 30px rgb(170 195 240 / 45%), 0 0 70px rgb(120 150 210 / 25%);
+}
+
+.boot-gate .boot-score { color: var(--taupe); font-size: 0.72rem; }
