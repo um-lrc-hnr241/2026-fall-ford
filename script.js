@@ -778,7 +778,7 @@ var FordMaze = (function () {
     btn.className = "score-toggle";
     btn.setAttribute("aria-pressed", "false");
     btn.innerHTML = '<span class="score-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="score-label">Score off</span>';
-    header.appendChild(btn);
+    document.body.appendChild(btn); // lives in the bottom-right corner
     var label = btn.querySelector(".score-label");
 
     var ctx = null, master = null, verb = null, timer = null, playing = false;
