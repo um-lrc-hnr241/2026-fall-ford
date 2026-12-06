@@ -880,16 +880,16 @@ var FordMaze = (function () {
       }
     }
 
-    function start() {
+    function start(fromStep, fade) {
       if (!ctx) setup();
       ctx.resume();
       if (playing) return;
       playing = true;
       nextTime = ctx.currentTime + 0.1;
-      step = 0;
+      step = fromStep || 0;
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 4);
+      master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + (fade || 4));
       schedule();
       timer = setInterval(schedule, 120);
       btn.setAttribute("aria-pressed", "true");
@@ -914,8 +914,37 @@ var FordMaze = (function () {
       if (playing) { stop(); save(false); } else { start(); save(true); }
     });
 
-    // Sound never starts by itself: a saved "on" only changes the label.
-    if (pref()) label.textContent = "Score";
+    // Carry the score across pages: remember where it was when the page
+    // closes, and pick it up at that point (advanced by the time spent
+    // loading) on the next page, so the music keeps its place.
+    var POS = "ford-score-pos";
+    window.addEventListener("pagehide", function () {
+      if (!playing) return;
+      try { sessionStorage.setItem(POS, JSON.stringify({ step: step, at: Date.now() })); } catch (e) {}
+    });
+    if (pref()) {
+      var from = 0, fade = 4;
+      try {
+        var p = JSON.parse(sessionStorage.getItem(POS) || "null");
+        if (p && Date.now() - p.at < 30 * 60 * 1000) {
+          from = p.step + Math.round((Date.now() - p.at) / 1000 / (BEAT / 2));
+          fade = 0.8;
+        }
+      } catch (e) {}
+      start(from, fade);
+      // Chrome lets this play after a click on the same site; other
+      // browsers keep it paused until the first tap or key.
+      if (ctx.state !== "running") {
+        var wake = function () {
+          ctx.resume();
+          if (ctx.state === "running" || ctx.state === "interrupted") off();
+        };
+        var evs = ["pointerdown", "keydown", "touchstart"];
+        var off = function () { evs.forEach(function (ev) { window.removeEventListener(ev, wake, true); }); };
+        evs.forEach(function (ev) { window.addEventListener(ev, wake, true); });
+        ctx.onstatechange = function () { if (ctx.state === "running") off(); };
+      }
+    }
   })();
 
   // =====================================================================
