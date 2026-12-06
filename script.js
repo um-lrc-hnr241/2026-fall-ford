@@ -1710,11 +1710,11 @@ var FordMaze = (function () {
     return '<svg class="hp-mask" viewBox="0 0 220 270" aria-hidden="true" data-part="' + part + '">' +
       '<defs><radialGradient id="hpPorc" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#fbfaf7"/><stop offset=".65" stop-color="#d9dbe0"/><stop offset="1" stop-color="#8e96a5"/></radialGradient></defs>' +
       '<g class="p-ears"><path d="M35 112 C14 104 10 150 33 162 C27 148 25 128 35 112Z"/><path d="M185 112 C206 104 210 150 187 162 C193 148 195 128 185 112Z"/></g>' +
-      '<path class="p-face" d="M110 14 C162 14 188 60 186 122 C184 184 150 246 110 256 C70 246 36 184 34 122 C32 60 58 14 110 14Z"/>' +
-      '<path class="p-brain" d="M110 14 C162 14 188 60 186 96 L34 96 C32 60 58 14 110 14Z"/>' +
+      '<path class="p-face" d="M110 30 C166 30 190 76 190 130 C190 190 156 236 110 240 C64 236 30 190 30 130 C30 76 54 30 110 30Z"/>' +
+      '<path class="p-brain" d="M110 30 C166 30 190 76 190 100 L30 100 C30 76 54 30 110 30Z"/>' +
       '<g class="p-eyes"><path d="M62 122 Q80 106 98 122 Q80 134 62 122Z"/><path d="M122 122 Q140 106 158 122 Q140 134 122 122Z"/></g>' +
       '<path class="p-nose" d="M110 126 L100 172 L116 172"/>' +
-      '<path class="p-mouth" d="M82 196 Q108 218 140 188 Q110 206 82 196Z"/>' +
+      '<path class="p-mouth" d="M84 198 Q110 192 136 198 Q110 204 84 198Z"/>' +
       '<g class="p-imp"><circle cx="203" cy="80" r="7"/><path d="M198 75 L196 66 L201 73 M208 75 L210 66 L205 73"/><path d="M203 87 L203 100"/></g>' +
       "</svg>";
   }

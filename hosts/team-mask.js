@@ -72,12 +72,8 @@ function init() {
     z += 0.06 * gauss(y - 0.2, 0.07) * front * 2.2;
     for (const ex of [-0.3, 0.3]) z -= 0.11 * gauss(Math.hypot(x - ex, (y - 0.1) * 1.3), 0.12) * front * 2;
     for (const cx of [-0.36, 0.36]) z += 0.05 * gauss(Math.hypot(x - cx, y + 0.12), 0.12) * front * 2;
-    // a cheeky smile: lips follow an upturned curve, the right corner pulled higher
-    const ly = -0.535 + 2.6 * x * x + 0.12 * x;
-    z += 0.04 * gauss(y - ly, 0.045) * gauss(x, 0.17) * front * 2;
-    // smile lines: cheeks lifted toward the corners, one dimple on the high side
-    for (const cx of [-0.27, 0.27]) z += 0.035 * gauss(Math.hypot(x - cx, (y + 0.33) * 1.2), 0.1) * front * 2;
-    z -= 0.018 * gauss(Math.hypot(x - 0.215, y + 0.43), 0.03) * front * 2;
+    // lips
+    z += 0.04 * gauss(Math.hypot(x * 0.6, y + 0.48), 0.07) * front * 2;
     return new THREE.Vector3(x, y, z);
   }
 
@@ -93,12 +89,7 @@ function init() {
     }
     almond(1024 * 0.385, 1024 * 0.465, 58, 20, 0.08);
     almond(1024 * 0.615, 1024 * 0.465, 58, 20, -0.08);
-    // the smile: a crescent, the right corner (viewer's right) higher, a smirk
-    g.beginPath();
-    g.moveTo(512 - 78, 1024 * 0.646);
-    g.quadraticCurveTo(512 - 4, 1024 * 0.676, 512 + 82, 1024 * 0.632);
-    g.quadraticCurveTo(512 + 8, 1024 * 0.706, 512 - 78, 1024 * 0.646);
-    g.fill();
+    almond(512, 1024 * 0.655, 62, 6, 0);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
   })();
 

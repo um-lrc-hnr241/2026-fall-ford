@@ -5047,3 +5047,7 @@ body::before {
 .hp-mask[data-part="brain"] .p-brain { fill: rgba(91,119,166,.38); stroke: #5b77a6; animation: hpLit2 2.6s ease-in-out infinite; }
 .hp-mask[data-part="imp"] .p-imp circle, .hp-mask[data-part="imp"] .p-imp path { fill: #8fa3c0; stroke: #8fa3c0; animation: hpLit2 2.6s ease-in-out infinite; }
 .member-page nav.section[aria-label="Other hosts"] { display: none; }
+/* portrait: a circle, not an oval */
+.hp-card { aspect-ratio: 1; border-radius: 50%; }
+.hp-mask { inset: 2%; width: 96%; height: 96%; }
+.hp-void small { font-size: .9rem; }
