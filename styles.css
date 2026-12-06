@@ -5215,3 +5215,24 @@ body.is-below .an-trigger { opacity: 0; pointer-events: none; }
 @media (min-width: 1181px) { .site-nav ul { column-gap: 1.05rem; } }
 @media (min-width: 901px) and (max-width: 1180px) { .site-nav ul { column-gap: .6rem; } }
 @media (min-width: 1181px) { .site-header .score-toggle { margin-left: .7rem; } }
+
+/* header, take two: symbols sit behind the words; Below the park stands apart */
+.site-nav a.has-ring { position: relative; display: inline-block; gap: 0; isolation: isolate; }
+.site-nav a.has-ring .nav-ring { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); opacity: .42; z-index: -1; pointer-events: none; transition: opacity .3s, transform .6s; }
+.site-nav a.has-ring .nav-ring svg { width: 100%; height: 100%; }
+.site-nav a.has-ring:hover .nav-ring, .site-nav a.has-ring[aria-current] .nav-ring { opacity: .8; transform: translate(-50%, -50%) rotate(40deg); }
+.hdr-below { display: none; }
+@media (min-width: 901px) {
+  .nav-below-li { display: none; }
+  .hdr-below { position: relative; display: inline-flex; align-items: center; isolation: isolate; margin-left: clamp(1rem, 2.2vw, 2rem); padding: .45rem 0 .45rem clamp(1rem, 2.2vw, 2rem); border: 0; border-left: 1px solid rgba(207,220,242,.28); background: none; color: var(--bone); cursor: pointer; white-space: nowrap; font: 500 1.02rem "Cormorant SC", "Times New Roman", serif; letter-spacing: .14em; text-transform: lowercase; }
+  .hdr-below-mark { position: absolute; left: calc(50% + clamp(.5rem, 1.1vw, 1rem)); top: 50%; width: 26px; height: 26px; border: 1px solid rgba(207,220,242,.45); transform: translate(-50%, -50%) rotate(45deg); z-index: -1; transition: transform .7s cubic-bezier(.2,.8,.2,1), border-color .3s, background .3s, box-shadow .3s; }
+  .hdr-below:hover .hdr-below-mark, .hdr-below:focus-visible .hdr-below-mark { transform: translate(-50%, -50%) rotate(225deg) scale(1.15); border-color: var(--bone); background: rgba(207,220,242,.08); box-shadow: 0 0 22px rgba(207,220,242,.35); }
+  .hdr-below:hover .hdr-below-text { text-shadow: 0 0 14px rgba(207,220,242,.7); }
+  .hdr-below.is-whisper .hdr-below-mark { border-color: var(--bone); box-shadow: 0 0 26px rgba(207,220,242,.6); animation: hdrMark 1.4s ease-in-out infinite; }
+  @keyframes hdrMark { 50% { transform: translate(-50%, -50%) rotate(225deg) scale(1.15); } }
+  .site-header .score-toggle { margin-left: 1rem; }
+}
+@media (min-width: 901px) and (max-width: 1180px) { .hdr-below { font-size: .95rem; letter-spacing: .1em; } }
+@media (prefers-reduced-motion: reduce) { .hdr-below.is-whisper .hdr-below-mark { animation: none; } }
+.site-nav a.has-ring { display: inline-flex; align-items: center; }
+@media (min-width: 901px) { .site-header .score-toggle { margin-left: 1.5rem; } }

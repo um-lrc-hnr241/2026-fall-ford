@@ -1868,11 +1868,19 @@ var FordMaze = (function () {
     if (!sessionStorage.getItem("ford-below-hint")) setTimeout(function () {
       if (document.querySelector(".boot") || document.body.classList.contains("is-below")) return;
       sessionStorage.setItem("ford-below-hint", "1");
-      trig.classList.add("is-whisper");
-      setTimeout(function () { trig.classList.remove("is-whisper"); }, 5200);
+      trig.classList.add("is-whisper"); trig2 && trig2.classList.add("is-whisper");
+      setTimeout(function () { trig.classList.remove("is-whisper"); trig2 && trig2.classList.remove("is-whisper"); }, 5200);
     }, 14000);
   } catch (e) {}
   if (!navList) document.body.appendChild(trig);
+  // on wider screens it stands apart at the far right of the header, after the Score
+  var hdrWrap = document.querySelector(".site-header .wrap"), trig2 = null;
+  if (navList && hdrWrap) {
+    trig2 = document.createElement("button");
+    trig2.type = "button"; trig2.className = "hdr-below"; trig2.title = "Below the park (A)";
+    trig2.innerHTML = '<span class="hdr-below-mark" aria-hidden="true"></span><span class="hdr-below-text">Below the park</span>';
+    hdrWrap.appendChild(trig2);
+  }
 
   var room = document.createElement("div");
   room.className = "ir";
@@ -2234,6 +2242,7 @@ var FordMaze = (function () {
     if (last && last.focus) last.focus({ preventScroll: true });
   }
   trig.addEventListener("click", open);
+  trig2 && trig2.addEventListener("click", open);
   room.querySelector(".ir-back").addEventListener("click", close);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") return close();
