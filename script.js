@@ -85,15 +85,17 @@ var FordMaze = (function () {
       '<div class="boot-maze" aria-hidden="true">' + FordMaze.svg(5, { intro: true }) + '<div class="boot-bloom"></div></div>' +
       '<div class="boot-flash" aria-hidden="true"></div>' +
       '<div class="boot-gate">' +
-      '  <p class="boot-kicker">Team Ford · HNR 241</p>' +
-      '  <button class="boot-enter" type="button"><span>Enter the maze</span></button>' +
-      '  <button class="boot-silent" type="button">Enter silently</button>' +
-      '  <p class="boot-note">Best with sound on</p>' +
+      '  <button class="boot-kicker boot-hosts" type="button" data-hint="Six hosts light up, then walk in together">Team Ford · HNR 241</button>' +
+      '  <button class="boot-enter" type="button" data-hint="The full cue: the path lights up to a rising score"><span>Enter the maze</span></button>' +
+      '  <button class="boot-silent" type="button" data-hint="No sound. One spark finds its own way to the centre">Enter silently</button>' +
+      '  <button class="boot-note boot-score" type="button" data-hint="Eight builds, eight notes, eight ripples on the water">Best with sound on</button>' +
+      '  <p class="boot-hint" aria-live="polite">Four ways in. Choose one.</p>' +
       "</div>" +
       '<div class="boot-stage" aria-live="polite">' +
       '  <p class="boot-line boot-line-lead"></p>' +
       '  <div class="boot-readout"></div>' +
       '  <h2 class="boot-title" aria-label="Team Ford"></h2>' +
+      '  <p class="boot-caption"></p>' +
       "</div>" +
       '<button class="boot-skip" type="button">Skip</button>';
     document.body.appendChild(boot);
@@ -302,6 +304,142 @@ var FordMaze = (function () {
       later(open, 6900);
     }
 
+    // ---------------------------------------------------------- three more ways in
+    var actx = null;
+    function audio() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!actx) {
+        actx = new AC();
+        var g = actx.createGain(); g.gain.value = 0.9; g.connect(actx.destination); actx.bus = g;
+        music = {
+          stop: function () { var t = actx.currentTime; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.5); setTimeout(function () { actx.close(); }, 700); },
+          close: function () { setTimeout(function () { actx.close(); }, 6000); }
+        };
+      }
+      return actx;
+    }
+    function bell(freq, delay, vol, dur) {
+      var c = audio(); if (!c) return;
+      var t = c.currentTime + (delay || 0); dur = dur || 2.6;
+      var out = c.createGain();
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(vol || 0.28, t + 0.012);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      out.connect(c.bus);
+      [[1, "triangle", 1], [2, "sine", 0.4], [3, "sine", 0.12], [4.01, "sine", 0.05]].forEach(function (p) {
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = p[1]; o.frequency.value = freq * p[0];
+        g.gain.setValueAtTime(p[2], t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / p[0]);
+        o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.1);
+      });
+    }
+    function boom(delay) {
+      var c = audio(); if (!c) return;
+      var t = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(64, t); o.frequency.exponentialRampToValueAtTime(30, t + 2.4);
+      g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+      o.connect(g).connect(c.bus); o.start(t); o.stop(t + 3.3);
+      [146.83, 220, 293.66, 349.23, 440].forEach(function (f) { bell(f, delay, 0.12, 5); });
+    }
+    function caption(text, at, out) {
+      var el = stage.querySelector(".boot-caption");
+      later(function () { el.classList.remove("is-in"); }, at - 260);
+      later(function () { el.textContent = text; el.classList.add("is-in"); }, at);
+      if (out) later(function () { el.classList.remove("is-in"); }, out);
+    }
+    function finale(at) {
+      later(function () {
+        stage.classList.add("is-title");
+        boot.classList.add("is-hit");
+        slam(stage.querySelector(".boot-title"), "TEAM FORD");
+      }, at);
+      later(open, at + 1800);
+    }
+    var mzPath = boot.querySelector(".mz-path"), mzSvg = boot.querySelector(".mz");
+    var NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+
+    // Enter silently: no sound at all. One spark walks the maze and leaves its light behind.
+    function runSilent() {
+      boot.classList.add("is-running", "mode-silent");
+      var L = mzPath.getTotalLength();
+      mzPath.style.strokeDasharray = L + " 4000";
+      mzPath.style.strokeDashoffset = L;
+      var spark = el("circle", { "class": "boot-spark", r: "3.4", cx: "100", cy: "200" });
+      mzSvg.appendChild(spark);
+      caption("No sound.", 300);
+      caption("Only a path.", 1900);
+      caption("Follow it in.", 3400, 4700);
+      var DUR = 4600, t0 = null;
+      later(function () {
+        (function step(now) {
+          if (finished) return;
+          if (t0 === null) t0 = now;
+          var p = Math.min((now - t0) / DUR, 1), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          var pt = mzPath.getPointAtLength(e * L);
+          spark.setAttribute("cx", pt.x); spark.setAttribute("cy", pt.y);
+          mzPath.style.strokeDashoffset = L * (1 - e);
+          if (p < 1) requestAnimationFrame(step);
+          else spark.classList.add("is-home");
+        })(performance.now());
+      }, 250);
+      finale(5000);
+    }
+
+    // Team Ford · HNR 241: six hosts light up one by one, then send their light to the centre.
+    function runHosts() {
+      boot.classList.add("is-running", "mode-hosts");
+      var hosts = [["Tiham", "Recorder", 86, 300], ["Elijah", "Moderator", 86, 60], ["Erica", "Designer", 68, 180],
+                   ["Amogh", "Devil’s advocate", 50, 250], ["Augustus", "Checker", 50, 110], ["Grace", "Spokesperson", 68, 0]];
+      var notes = [220, 261.63, 293.66, 329.63, 392, 440];
+      var g = el("g", { "class": "boot-hosts-layer" });
+      hosts.forEach(function (h, i) {
+        var t = h[3] * Math.PI / 180, x = 100 + h[2] * Math.sin(t), y = 100 - h[2] * Math.cos(t);
+        var beam = el("line", { "class": "bh-beam", x1: x, y1: y, x2: 100, y2: 100, pathLength: "1" });
+        var dot = el("circle", { "class": "bh-dot", cx: x, cy: y, r: "3" });
+        var name = el("text", { "class": "bh-name", x: x, y: y - 6.5 }); name.textContent = h[0];
+        var role = el("text", { "class": "bh-role", x: x, y: y + 9.5 }); role.textContent = h[1];
+        var one = el("g", { "class": "bh", style: "--i:" + i });
+        one.appendChild(beam); one.appendChild(dot); one.appendChild(name); one.appendChild(role);
+        g.appendChild(one);
+        later(function () { one.classList.add("is-on"); bell(notes[i], 0, 0.22, 2.4); }, 450 + i * 520);
+      });
+      mzSvg.appendChild(g);
+      caption("Six hosts.", 300, 3500);
+      later(function () { boot.classList.add("is-converging"); }, 3750);
+      caption("One mind.", 3900);
+      later(function () { boom(0); }, 4700);
+      finale(4700);
+    }
+
+    // Best with sound on: the eight builds as eight notes, each a drop on the water.
+    function runScore() {
+      boot.classList.add("is-running", "mode-score");
+      var FREQ = [293.66, 349.23, 440.0, 392.0, 349.23, 329.63, 293.66, 220.0];
+      var R = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+      var L = mzPath.getTotalLength();
+      mzPath.style.strokeDasharray = L + " 4000";
+      mzPath.style.strokeDashoffset = L;
+      FREQ.forEach(function (f, i) {
+        later(function () {
+          bell(f, 0, 0.3, 2.8);
+          var ring = el("circle", { "class": "boot-ripple", cx: "100", cy: "100", r: "8" });
+          mzSvg.appendChild(ring);
+          setTimeout(function () { ring.remove(); }, 2200);
+          mzPath.style.strokeDashoffset = L * (1 - (i + 1) / 8);
+          var c = stage.querySelector(".boot-caption");
+          c.innerHTML = '<span class="bc-small">Build</span> ' + R[i];
+          c.classList.add("is-in", "is-beat");
+          setTimeout(function () { c.classList.remove("is-beat"); }, 120);
+        }, 400 + i * 520);
+      });
+      later(function () { stage.querySelector(".boot-caption").classList.remove("is-in"); }, 4500);
+      later(function () { boom(0); var big = el("circle", { "class": "boot-ripple is-big", cx: "100", cy: "100", r: "8" }); mzSvg.appendChild(big); }, 4750);
+      finale(4750);
+    }
+
     function open() {
       if (finished) return;
       finished = true;
@@ -327,7 +465,8 @@ var FordMaze = (function () {
       if (onGate && (e.key === "Tab" || e.key === "Shift")) return;
       if (onGate && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
-        if (document.activeElement && document.activeElement.classList.contains("boot-silent")) run(false);
+        var a = document.activeElement;
+        if (a && boot.contains(a) && a.tagName === "BUTTON" && !a.classList.contains("boot-skip")) a.click();
         else run(true);
         return;
       }
@@ -336,7 +475,14 @@ var FordMaze = (function () {
     function onScrollIntent() { skip(); }
 
     boot.querySelector(".boot-enter").addEventListener("click", function () { run(true); });
-    boot.querySelector(".boot-silent").addEventListener("click", function () { run(false); });
+    boot.querySelector(".boot-silent").addEventListener("click", runSilent);
+    boot.querySelector(".boot-hosts").addEventListener("click", runHosts);
+    boot.querySelector(".boot-score").addEventListener("click", runScore);
+    var hint = boot.querySelector(".boot-hint");
+    boot.querySelectorAll(".boot-gate [data-hint]").forEach(function (b) {
+      function show() { hint.textContent = b.getAttribute("data-hint"); hint.classList.add("is-live"); }
+      b.addEventListener("mouseenter", show); b.addEventListener("focus", show);
+    });
     boot.querySelector(".boot-skip").addEventListener("click", skip);
     // a click anywhere that isn't one of the gate's buttons skips
     boot.addEventListener("click", function (e) { if (!e.target.closest("button")) skip(); });

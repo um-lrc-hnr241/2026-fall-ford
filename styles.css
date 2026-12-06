@@ -4727,3 +4727,69 @@ body[data-stage="0"]::after, body:not([data-stage])::after { display: none; }
 @keyframes boot-maze-turn { to { rotate: 360deg; } }
 @keyframes boot-walls { to { stroke-dashoffset: 0; } }
 @keyframes boot-bloom { 0% { opacity: 1; scale: 0; } 30% { opacity: 1; scale: 2.2; } 100% { opacity: 0; scale: 5; } }
+
+/* ===== Four ways in (Dec 6) ===== */
+.boot-gate .boot-hosts, .boot-gate .boot-score {
+  background: none; border: 0; cursor: pointer; font-family: inherit;
+  transition: color .3s ease, letter-spacing .4s ease, text-shadow .3s ease;
+}
+.boot-gate .boot-hosts { color: inherit; }
+.boot-gate .boot-hosts:hover, .boot-gate .boot-hosts:focus-visible,
+.boot-gate .boot-score:hover, .boot-gate .boot-score:focus-visible,
+.boot-gate .boot-silent:hover, .boot-gate .boot-silent:focus-visible {
+  color: var(--bone); letter-spacing: .3em; text-shadow: 0 0 14px rgb(200 215 245 / 70%);
+}
+.boot-gate .boot-score { padding: .3rem .6rem; }
+.boot-hint {
+  margin: .4rem 0 0; min-height: 1.6em; font-family: var(--font-display); font-style: italic;
+  font-size: clamp(1rem, 2.4vw, 1.2rem); color: rgb(200 210 228 / 55%); transition: color .3s ease;
+}
+.boot-hint.is-live { color: rgb(230 236 246 / 90%); }
+
+/* captions shared by the three new ways in */
+.boot-caption {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; width: max-content; max-width: 90vw;
+  font-family: var(--font-display); font-style: italic; font-size: clamp(2rem, 6vw, 3.6rem); color: var(--bone);
+  text-shadow: 0 0 24px rgb(5 7 12), 0 0 40px rgb(5 7 12);
+  opacity: 0; filter: blur(10px); transition: opacity .45s ease, filter .45s ease, scale .25s ease;
+}
+.boot-caption.is-in { opacity: 1; filter: none; }
+.boot-caption.is-beat { scale: 1.08; transition-duration: .05s; }
+.boot-caption .bc-small { font-family: var(--font-label); font-style: normal; font-size: .38em; letter-spacing: .25em; vertical-align: middle; color: rgb(220 228 240 / 70%); }
+.boot-stage.is-title .boot-caption { opacity: 0; }
+.boot.mode-silent .boot-stage::before, .boot.mode-hosts .boot-stage::before, .boot.mode-score .boot-stage::before { opacity: .55; }
+
+/* silent: the spark */
+.boot.mode-silent .boot-maze .mz-path { transition: none; }
+.boot-spark { fill: #fff; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgb(190 210 255)) drop-shadow(0 0 22px rgb(150 180 240)); }
+.boot-spark.is-home { animation: spark-home .9s ease-out forwards; }
+@keyframes spark-home { 50% { r: 9px; } 100% { r: 0px; opacity: 0; } }
+.boot.mode-silent .boot-maze .mz-walls { stroke: rgb(185 202 235 / 32%); }
+
+/* team ford: six hosts */
+.boot.mode-hosts .boot-maze .mz { animation: none; }
+.boot.mode-hosts .boot-maze .mz-path { stroke-dashoffset: var(--all); transition: stroke-dashoffset .9s ease-in .1s; }
+.boot.mode-hosts.is-converging .boot-maze .mz-path { stroke-dashoffset: 0; }
+.boot.mode-hosts.is-running .boot-maze { transform: scale(.76); transition: transform 1.2s cubic-bezier(.3,0,.2,1), opacity 1.2s ease; }
+.boot.mode-hosts.is-converging .boot-maze { transform: scale(1.2); transition: transform 1.6s cubic-bezier(.5,0,.2,1); }
+.bh { opacity: 0; transition: opacity .5s ease; }
+.bh.is-on { opacity: 1; }
+.bh-dot { fill: #fff; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgb(190 210 255)); transform-box: fill-box; transform-origin: center; }
+.bh.is-on .bh-dot { animation: bh-pop .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes bh-pop { 0% { scale: 0; } 100% { scale: 1; } }
+.bh-name { font-family: var(--font-display); font-size: 7.5px; fill: var(--bone); text-anchor: middle; paint-order: stroke; stroke: #05070c; stroke-width: 3px; }
+.bh-role { font-family: var(--font-label); font-size: 4.2px; letter-spacing: .18em; fill: rgb(210 220 238 / 75%); text-anchor: middle; text-transform: uppercase; paint-order: stroke; stroke: #05070c; stroke-width: 2.5px; }
+.bh-beam { stroke: #fff; stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px rgb(200 215 255)); }
+.boot.is-converging .bh-beam { transition: stroke-dashoffset .8s cubic-bezier(.6,0,.3,1) calc(var(--i) * 60ms); stroke-dashoffset: 0; }
+.boot.is-converging .bh-name, .boot.is-converging .bh-role { transition: opacity .6s ease .5s; opacity: 0; }
+
+/* sound on: eight builds, eight ripples */
+.boot.mode-score .boot-maze .mz-path { transition: stroke-dashoffset .45s cubic-bezier(.3,0,.2,1); }
+.boot-ripple {
+  fill: none; stroke: #fff; stroke-width: 1.4; transform-box: fill-box; transform-origin: center;
+  filter: drop-shadow(0 0 5px rgb(190 210 255)); animation: ripple-out 2s cubic-bezier(.1,.6,.3,1) forwards;
+}
+.boot-ripple.is-big { stroke-width: 3; animation-duration: 1.6s; }
+@keyframes ripple-out { 0% { scale: .4; opacity: 1; } 100% { scale: 13; opacity: 0; stroke-width: .3; } }
+.boot.mode-score .boot-maze .mz-walls { animation: boot-walls 2.8s .2s cubic-bezier(.4,0,.2,1) forwards, walls-shimmer .52s .4s 8 ease-out; }
+@keyframes walls-shimmer { 0% { stroke: rgb(235 242 255 / 85%); } 100% { stroke: rgb(185 202 235 / 50%); } }
