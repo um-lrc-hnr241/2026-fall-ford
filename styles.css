@@ -5240,3 +5240,6 @@ body.is-below .an-trigger { opacity: 0; pointer-events: none; }
 body > .score-toggle { position: fixed; right: clamp(.8rem, 2vw, 1.5rem); bottom: clamp(.8rem, 2vw, 1.5rem); left: auto; top: auto; z-index: 70; margin: 0; display: inline-flex !important; opacity: 1 !important; visibility: visible !important; transform: none; background: rgba(9,11,16,.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.7); }
 body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 .site-nav a.has-ring { gap: .32em; }
+
+/* long journal entries: let a page scroll instead of clipping the text */
+.codex-page { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b9b1a3 transparent; }
