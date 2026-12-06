@@ -233,7 +233,7 @@ function init() {
   el.addEventListener("pointerdown", (e) => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; });
   window.addEventListener("pointerup", () => { dragging = false; });
   el.addEventListener("pointermove", (e) => {
-    if (dragging && e.pointerType === "mouse") {
+    if (dragging) {
       const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
       yawTo = Math.max(-1.25, Math.min(1.25, yawTo + dx * 0.008));
@@ -283,10 +283,19 @@ function init() {
     for (const p of plates) {
       const u = p.userData;
       u.lift += (u.liftTo - u.lift) * Math.min(1, dt * 10);
-      tmp.copy(u.dir).multiplyScalar(u.lift * 0.09 + ease * 1.25);
+      tmp.copy(u.dir).multiplyScalar(u.lift * 0.09 + ease * 0.6);
       p.position.copy(tmp);
       p.rotation.set(u.spin.x * ease, u.spin.y * ease, u.spin.z * ease);
-      p.children.forEach((m) => { if (m.material && m.material.emissive) m.material.emissive.setHex(u.lift > 0.05 ? 0x1b2a44 : 0x000000); });
+      p.children.forEach((m) => {
+        if (!m.material) return;
+        if (m.material.emissive) m.material.emissive.setHex(u.lift > 0.05 ? 0x1b2a44 : 0x000000);
+        if (m.userData.at === undefined) m.userData.at = m.material.alphaTest || 0;
+        const fade = 1 - ease * 0.62;
+        const tr = ease > 0.001;
+        if (m.material.transparent !== tr) { m.material.transparent = tr; m.material.depthWrite = !tr; m.material.needsUpdate = true; }
+        m.material.opacity = fade;
+        m.material.alphaTest = m.userData.at * fade;
+      });
       if (u.imp && !reduce) u.imp.position.y = 0.3 + Math.sin(t * 2.2) * 0.012;
     }
     glowMat.opacity = 1 - ease;
