@@ -1743,7 +1743,7 @@ var FordMaze = (function () {
       '<path class="p-brain" d="M110 30 C166 30 190 76 190 100 L30 100 C30 76 54 30 110 30Z"/>' +
       '<g class="p-eyes"><path d="M62 122 Q80 106 98 122 Q80 134 62 122Z"/><path d="M122 122 Q140 106 158 122 Q140 134 122 122Z"/></g>' +
       '<path class="p-nose" d="M110 126 L100 172 L116 172"/>' +
-      '<path class="p-mouth" d="M84 198 Q110 192 136 198 Q110 204 84 198Z"/>' +
+      '<path class="p-mouth" d="M86 195 Q110 207 134 195 Q110 212 86 195Z"/>' +
       '<g class="p-imp"><circle cx="203" cy="80" r="7"/><path d="M198 75 L196 66 L201 73 M208 75 L210 66 L205 73"/><path d="M203 87 L203 100"/></g>' +
       "</svg>";
   }

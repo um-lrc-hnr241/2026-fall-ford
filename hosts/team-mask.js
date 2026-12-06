@@ -72,8 +72,8 @@ function init() {
     z += 0.06 * gauss(y - 0.2, 0.07) * front * 2.2;
     for (const ex of [-0.3, 0.3]) z -= 0.11 * gauss(Math.hypot(x - ex, (y - 0.1) * 1.3), 0.12) * front * 2;
     for (const cx of [-0.36, 0.36]) z += 0.05 * gauss(Math.hypot(x - cx, y + 0.12), 0.12) * front * 2;
-    // lips
-    z += 0.04 * gauss(Math.hypot(x * 0.6, y + 0.48), 0.07) * front * 2;
+    // lips: a soft, even smile (corners lifted a little, both sides the same)
+    z += 0.04 * gauss(y + 0.5 - 1.1 * x * x, 0.05) * gauss(x, 0.16) * front * 2;
     return new THREE.Vector3(x, y, z);
   }
 
@@ -89,7 +89,12 @@ function init() {
     }
     almond(1024 * 0.385, 1024 * 0.465, 58, 20, 0.08);
     almond(1024 * 0.615, 1024 * 0.465, 58, 20, -0.08);
-    almond(512, 1024 * 0.655, 62, 6, 0);
+    // a gentle smile: a thin crescent, symmetric
+    g.beginPath();
+    g.moveTo(512 - 66, 1024 * 0.648);
+    g.quadraticCurveTo(512, 1024 * 0.668, 512 + 66, 1024 * 0.648);
+    g.quadraticCurveTo(512, 1024 * 0.678, 512 - 66, 1024 * 0.648);
+    g.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
   })();
 
