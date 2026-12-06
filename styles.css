@@ -4527,3 +4527,31 @@ html:not(.js) .bookshelf-wrap { display: none; }
 .revelation .rev-quote footer { font-family: var(--font-label); letter-spacing: var(--track-label); color: var(--muted); text-transform: lowercase; }
 .later-note { margin: 1rem 0 0; padding: 1rem 1.25rem; border: 1px solid var(--line); border-left: 2px solid rgb(248 248 246 / 45%); background: rgb(27 42 68 / 25%); font-style: italic; }
 .later-note p { margin: 0.2rem 0 0; }
+
+/* ===== 3D porcelain mask (Hosts) ===== */
+.mask-stage.has-3d .mask-fig { display: none; }
+.mask3d { position: relative; width: 100%; max-width: 40rem; margin: 0 auto; }
+.mask3d canvas { display: block; width: 100%; }
+.mask3d::before {
+  content: ""; position: absolute; inset: 8% 10% 14%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(143 163 192 / 22%), rgb(27 42 68 / 10%) 60%, transparent);
+}
+.mask3d-cap { display: grid; justify-items: center; gap: 0.1rem; margin: -0.5rem 0 1rem; text-align: center; min-height: 5.2rem; }
+.mask3d-cap .m3-part { font-family: var(--font-label); font-size: var(--fs-caption); letter-spacing: var(--track-label); text-transform: lowercase; color: var(--muted); }
+.mask3d-cap .m3-name { font-family: var(--font-display); font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem); line-height: 1.05; color: var(--bone); }
+.mask3d-cap .m3-role { font-style: italic; color: var(--muted); }
+.mask3d-btn {
+  display: block; margin: 0 auto; min-height: 46px; padding: 0 1.4rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgb(248 248 246 / 45%); background: rgb(9 11 16 / 50%); color: var(--bone);
+  font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: var(--track-label); text-transform: lowercase;
+}
+.mask3d-btn:hover, .mask3d-btn:focus-visible { border-color: var(--bone); background: rgb(27 42 68 / 60%); }
+.mask3d-void {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(80%, 22rem); margin: 0;
+  text-align: center; font-family: var(--font-display); font-style: italic; font-size: clamp(1.2rem, 1rem + 1vw, 1.7rem);
+  line-height: 1.25; color: var(--bone); opacity: 0; transition: opacity .8s ease .5s; pointer-events: none;
+}
+.mask3d-void span { display: block; margin-top: 0.6rem; font-size: 0.75em; color: var(--muted); }
+.mask3d.is-off .mask3d-void { opacity: 1; }
+.mask3d.is-off .mask3d-cap { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .mask3d-void { transition: none; } }
