@@ -1608,3 +1608,37 @@ var FordMaze = (function () {
     }
   }
 })();
+
+/* ===== The centre (Dec 6): a dark room whose walls are written with our own lines; your light reads them ===== */
+(function lantern() {
+  var box = document.querySelector(".lantern");
+  if (!box) return;
+  var lines = [
+    "If the mask becomes the face, then the feeling of being a self is not hidden underneath social life.",
+    "Explaining where a feeling comes from does not remove it.",
+    "The activities we do in our ‘free time’ are hardly free.",
+    "There is no melody if we merely focus on one note; rather, there must be a sequence before and after.",
+    "…is human agency really different from host programming, or are we both running on a social autopilot?",
+    "Perhaps human love is also a loop we only feel as freedom.",
+    "…we are made out of so many layers, growing in so many shapes…"
+  ];
+  var text = "";
+  for (var i = 0; i < 9; i++) lines.forEach(function (l, j) { text += '<span class="lw lw-' + ((i + j) % 4) + '">' + l + "</span> "; });
+  box.querySelectorAll(".lantern-words").forEach(function (el) { el.innerHTML = text; });
+  var hero = box.parentElement, x = 0.5, y = 0.45, tx = 0.5, ty = 0.45, user = false, t0 = performance.now();
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function set() { hero.style.setProperty("--lx", (x * 100).toFixed(2) + "%"); hero.style.setProperty("--ly", (y * 100).toFixed(2) + "%"); }
+  function move(e) {
+    var r = hero.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+    tx = (p.clientX - r.left) / r.width; ty = (p.clientY - r.top) / r.height; user = true;
+    clearTimeout(move.t); move.t = setTimeout(function () { user = false; }, 2600);
+  }
+  hero.addEventListener("pointermove", move);
+  hero.addEventListener("touchmove", move, { passive: true });
+  if (reduce) { set(); return; }
+  (function tick(now) {
+    if (!user) { var s = (now - t0) / 1000; tx = 0.5 + 0.32 * Math.sin(s * 0.23); ty = 0.48 + 0.26 * Math.sin(s * 0.37 + 1.2); }
+    x += (tx - x) * 0.08; y += (ty - y) * 0.08; set();
+    requestAnimationFrame(tick);
+  })(t0);
+})();

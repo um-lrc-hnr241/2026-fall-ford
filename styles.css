@@ -4905,3 +4905,47 @@ body::before {
 
 /* labels: brighter, so the small capitals read as type, not as dust */
 .label { color: rgb(196 204 218 / 88%); }
+
+/* ===== The centre: a lantern on a wall of our words (Dec 6) ===== */
+.centre-hero--lantern { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; background: #040509; --lx: 50%; --ly: 45%; }
+.lantern { position: absolute; inset: 0; pointer-events: none; }
+.lantern-words {
+  position: absolute; inset: -4% -3%; padding: 1rem; text-align: justify; hyphens: auto;
+  font-family: var(--font-display); font-style: italic; font-size: clamp(1.05rem, 1.9vw, 1.6rem); line-height: 1.55;
+  color: rgb(205 215 235 / 9%); user-select: none;
+}
+.lantern-words .lw-1 { font-style: normal; }
+.lantern-words .lw-2 { font-family: var(--font-label); font-style: normal; letter-spacing: .14em; font-size: .78em; text-transform: uppercase; }
+.lantern-words .lw-3 { font-size: 1.18em; }
+.lantern-lit {
+  color: rgb(245 238 222 / 92%); text-shadow: 0 0 18px rgb(255 220 170 / 35%);
+  -webkit-mask-image: radial-gradient(circle clamp(200px, 30vmax, 440px) at var(--lx) var(--ly), #000 0, #000 30%, rgb(0 0 0 / 45%) 60%, transparent 100%);
+          mask-image: radial-gradient(circle clamp(200px, 30vmax, 440px) at var(--lx) var(--ly), #000 0, #000 30%, rgb(0 0 0 / 45%) 60%, transparent 100%);
+}
+.lantern-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle clamp(200px, 30vmax, 440px) at var(--lx) var(--ly), rgb(255 214 160 / 14%), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, rgb(4 5 9 / 0%) 40%, rgb(4 5 9 / 60%) 100%);
+}
+.centre-hero--lantern .centre-copy {
+  position: relative; z-index: 2; text-align: center; margin: 0 auto; max-width: 46rem; padding-block: 8rem 6rem;
+}
+.centre-hero--lantern .centre-copy::before {
+  content: ""; position: absolute; inset: 0 -8%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(4 5 9 / 92%) 35%, rgb(4 5 9 / 55%) 70%, transparent);
+}
+.centre-hero--lantern h1 {
+  font-size: clamp(3.4rem, 9vw, 7.4rem); line-height: .95; margin: .25em 0 .4em;
+  text-shadow: 0 0 40px rgb(255 225 180 / 25%), 0 0 90px rgb(170 190 240 / 20%);
+}
+.centre-hero--lantern h1::before {
+  content: ""; display: block; width: 14px; height: 14px; margin: 0 auto 2.2rem; border-radius: 50%; background: #fff7ea;
+  box-shadow: 0 0 12px 3px rgb(255 240 210 / 90%), 0 0 60px 16px rgb(255 214 160 / 35%), 0 0 140px 50px rgb(170 190 240 / 18%);
+}
+.centre-hero--lantern .lede { margin-inline: auto; color: rgb(225 230 240 / 82%); }
+.centre-hero--lantern .lede::after { content: "Move your light across the walls."; display: block; margin-top: 2rem; font-family: var(--font-label); letter-spacing: .24em; font-size: .78rem; text-transform: uppercase; color: rgb(255 228 190 / 55%); }
+@media (hover: none) { .centre-hero--lantern .lede::after { content: "Touch the dark to read the walls."; } }
+@media (max-width: 760px) {
+  .centre-hero--lantern .centre-copy::before { inset: -2% -30%; background: radial-gradient(closest-side, rgb(4 5 9 / 96%) 55%, rgb(4 5 9 / 75%) 80%, transparent); }
+}
