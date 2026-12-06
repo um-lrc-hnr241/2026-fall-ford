@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&display=swap">
-  <link rel="stylesheet" href="../styles.css?v=20261206b">
-  <script src="../script.js?v=20261206b" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=20261206c">
+  <script src="../script.js?v=20261206c" defer></script>
 </head>
 <body data-stage="4">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -38,50 +38,47 @@
       </div>
     </section>
 
-    <section class="wrap bookshelf-wrap" aria-label="Bookshelf">
-      <div class="bookshelf">
-        <ul class="bookshelf-row">
-          <li><button type="button" class="book" data-book="tiham" aria-controls="jb-reader" aria-expanded="false">
-            <span class="book-spine"><span class="book-title">Tiham</span><span class="book-role">Recorder</span></span>
-            <span class="sr-only">Open Tiham’s journal</span>
+    <section class="wrap study" aria-label="Bookshelf">
+      <div class="study-shelf">
+        <ul class="study-row">
+          <li><button type="button" class="tome" data-book="tiham" style="--c:#1d2c4a;--h:96%" aria-label="Open Tiham’s journal">
+            <span class="tome-spine"><span class="tome-band"></span><span class="tome-title">Tiham</span><span class="tome-role">Recorder</span><span class="tome-band"></span></span>
           </button></li>
-          <li><button type="button" class="book" data-book="elijah" aria-controls="jb-reader" aria-expanded="false">
-            <span class="book-spine"><span class="book-title">Elijah</span><span class="book-role">Moderator</span></span>
-            <span class="sr-only">Open Elijah’s journal</span>
+          <li><button type="button" class="tome" data-book="elijah" style="--c:#3b2328;--h:90%" aria-label="Open Elijah’s journal">
+            <span class="tome-spine"><span class="tome-band"></span><span class="tome-title">Elijah</span><span class="tome-role">Moderator</span><span class="tome-band"></span></span>
           </button></li>
-          <li><button type="button" class="book" data-book="erica" aria-controls="jb-reader" aria-expanded="false">
-            <span class="book-spine"><span class="book-title">Erica</span><span class="book-role">Designer</span></span>
-            <span class="sr-only">Open Erica’s journal</span>
+          <li><button type="button" class="tome" data-book="erica" style="--c:#1f3a33;--h:100%" aria-label="Open Erica’s journal">
+            <span class="tome-spine"><span class="tome-band"></span><span class="tome-title">Erica</span><span class="tome-role">Designer</span><span class="tome-band"></span></span>
           </button></li>
-          <li><button type="button" class="book" data-book="amogh" aria-controls="jb-reader" aria-expanded="false">
-            <span class="book-spine"><span class="book-title">Amogh</span><span class="book-role">Devil’s advocate</span></span>
-            <span class="sr-only">Open Amogh’s journal</span>
+          <li><button type="button" class="tome" data-book="amogh" style="--c:#2d2340;--h:93%" aria-label="Open Amogh’s journal">
+            <span class="tome-spine"><span class="tome-band"></span><span class="tome-title">Amogh</span><span class="tome-role">Devil’s advocate</span><span class="tome-band"></span></span>
           </button></li>
-          <li><button type="button" class="book" data-book="augustus" aria-controls="jb-reader" aria-expanded="false">
-            <span class="book-spine"><span class="book-title">Augustus</span><span class="book-role">Checker</span></span>
-            <span class="sr-only">Open Augustus’s journal</span>
+          <li><button type="button" class="tome" data-book="augustus" style="--c:#3a2f22;--h:98%" aria-label="Open Augustus’s journal">
+            <span class="tome-spine"><span class="tome-band"></span><span class="tome-title">Augustus</span><span class="tome-role">Checker</span><span class="tome-band"></span></span>
           </button></li>
-          <li><button type="button" class="book" data-book="grace" aria-controls="jb-reader" aria-expanded="false">
-            <span class="book-spine"><span class="book-title">Grace</span><span class="book-role">Spokesperson</span></span>
-            <span class="sr-only">Open Grace’s journal</span>
+          <li><button type="button" class="tome" data-book="grace" style="--c:#262a33;--h:91%" aria-label="Open Grace’s journal">
+            <span class="tome-spine"><span class="tome-band"></span><span class="tome-title">Grace</span><span class="tome-role">Spokesperson</span><span class="tome-band"></span></span>
           </button></li>
         </ul>
-        <div class="shelf-board" aria-hidden="true"></div>
+        <div class="study-board" aria-hidden="true"></div>
+        <p class="study-hint">Choose a book</p>
       </div>
 
-      <div class="jb-reader" id="jb-reader" hidden>
-        <div class="jb-bar">
-          <p class="label jb-label"></p>
-          <button type="button" class="jb-close">Close book</button>
+      <div class="codex" id="codex" hidden>
+        <div class="codex-bar">
+          <p class="label codex-label"></p>
+          <button type="button" class="codex-close">Close book</button>
         </div>
-        <div class="jb-stage">
-          <button type="button" class="jb-arrow jb-prev" aria-label="Previous page">←</button>
-          <div class="leaf-wrap" aria-live="polite">
-            <article class="leaf"></article>
+        <div class="codex-stage">
+          <button type="button" class="codex-arrow codex-prev" aria-label="Previous pages">←</button>
+          <div class="codex-book" aria-live="polite">
+            <div class="codex-page codex-left"></div>
+            <div class="codex-page codex-right"></div>
+            <div class="codex-leaf" hidden><div class="codex-face codex-front"></div><div class="codex-face codex-back"></div></div>
           </div>
-          <button type="button" class="jb-arrow jb-next" aria-label="Next page">→</button>
+          <button type="button" class="codex-arrow codex-next" aria-label="Next pages">→</button>
         </div>
-        <p class="jb-count label"></p>
+        <p class="codex-count label"></p>
       </div>
     </section>
 
@@ -189,5 +186,6 @@
       </nav>
     </div>
   </footer>
+  <script src="book.js?v=20261206c" defer></script>
 </body>
 </html>
