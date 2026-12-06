@@ -1329,3 +1329,33 @@
   var hash = (location.hash || "").replace("#", "");
   if (hash && books.some(function (b) { return b.getAttribute("data-book") === hash; })) open(hash, false);
 })();
+
+/* ===== The maze path (Dec 6): remember which stages a visitor has walked, show depth in the header ===== */
+(function mazeDepth() {
+  var stage = parseInt(document.body.getAttribute("data-stage") || "0", 10);
+  var key = "ford-path", seen = [];
+  try { seen = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {}
+  if (stage && seen.indexOf(stage) < 0) { seen.push(stage); try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {} }
+  document.querySelectorAll(".site-nav a[data-stage]").forEach(function (a) {
+    if (seen.indexOf(parseInt(a.getAttribute("data-stage"), 10)) >= 0) a.classList.add("is-visited");
+  });
+  var wrap = document.querySelector(".site-header .wrap");
+  var centreLink = document.querySelector('.site-nav a[data-stage="5"]');
+  if (!wrap || !centreLink) return;
+  var roman = ["", "I", "II", "III", "IV", "V"];
+  var rings = "";
+  for (var i = 1; i <= 4; i++) {
+    var r = 26 - i * 5, c = 2 * Math.PI * r, gap = 5;
+    var cls = "ring" + (seen.indexOf(i) >= 0 ? " is-visited" : "") + (i === stage ? " is-here" : "");
+    rings += '<circle class="' + cls + '" cx="28" cy="28" r="' + r + '" stroke-dasharray="' + (c - gap) + " " + gap + '" transform="rotate(' + (i * 77) + ' 28 28)"/>';
+  }
+  rings += '<circle class="core' + (seen.indexOf(5) >= 0 ? " is-visited" : "") + '" cx="28" cy="28" r="2.6"/>';
+  var a = document.createElement("a");
+  a.className = "maze-depth";
+  a.href = centreLink.getAttribute("href");
+  var label = stage === 5 ? "at the centre" : stage ? "depth " + roman[stage] + " of V" : "off the path";
+  a.setAttribute("aria-label", "Path through the maze: " + label + ". " + seen.length + " of 5 stages visited. Go to the centre.");
+  a.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true">' + rings + '</svg><span class="depth-text">' + label + "</span>";
+  var nav = wrap.querySelector(".site-nav");
+  wrap.insertBefore(a, nav);
+})();

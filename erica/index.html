@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&display=swap">
-  <link rel="stylesheet" href="../styles.css?v=20261202a">
-  <script src="../script.js?v=20261202a" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=20261206a">
+  <script src="../script.js?v=20261206a" defer></script>
 </head>
-<body class="member-page">
+<body class="member-page" data-stage="2">
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">
@@ -19,11 +19,11 @@
       <a class="wordmark" href="../index.html">TEAM FORD <span>/</span> HNR 241</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="../index.html">Workshop</a></li>
-          <li><a href="../hosts/" aria-current="true">Hosts</a></li>
-          <li><a href="../builds/">Builds</a></li>
-          <li><a href="../journal/">Journal</a></li>
-          <li><a href="../references/">References</a></li>
+          <li><a href="../index.html" data-stage="1"><span class="nav-num">I</span> Reflection</a></li>
+          <li><a href="../hosts/" data-stage="2"><span class="nav-num">II</span> Hosts</a></li>
+          <li><a href="../builds/" data-stage="3"><span class="nav-num">III</span> Builds</a></li>
+          <li><a href="../journal/" data-stage="4"><span class="nav-num">IV</span> Memories</a></li>
+          <li><a href="../centre/" data-stage="5"><span class="nav-num">V</span> The Centre</a></li>
         </ul>
       </nav>
     </div>
@@ -56,7 +56,7 @@
             <p class="label">Sep 11</p>
             <div>
               <h3>Build 1</h3>
-              <p>Not yet posted.</p>
+              <p>Erica’s individual build is on its way.</p>
             </div>
           </li>
           <li class="entry" id="build-2">
@@ -70,21 +70,21 @@
             <p class="label">Oct 9</p>
             <div>
               <h3>Build 3</h3>
-              <p>Not yet posted.</p>
+              <p>Erica’s individual build is on its way.</p>
             </div>
           </li>
           <li class="entry is-empty" id="build-4">
             <p class="label">Oct 23</p>
             <div>
               <h3>Build 4</h3>
-              <p>Not yet posted.</p>
+              <p>Erica’s individual build is on its way.</p>
             </div>
           </li>
           <li class="entry is-empty" id="build-5">
             <p class="label">Nov 6</p>
             <div>
               <h3>Build 5</h3>
-              <p>Not yet posted.</p>
+              <p>Erica’s individual build is on its way.</p>
             </div>
           </li>
           <li class="entry" id="build-6">
@@ -136,6 +136,9 @@
         </ul>
       </div>
     </nav>
+    <nav class="wrap next-page" aria-label="Next page">
+      <a href="../builds/"><span class="label">Go deeper</span><span class="np-title"><span class="nav-num">III</span> The Builds →</span><span class="np-sub">What we wrote, layer by layer</span></a>
+    </nav>
   </main>
 
   <footer class="site-footer">
@@ -147,10 +150,11 @@
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <ul>
-          <li><a href="../index.html">Workshop</a></li>
+          <li><a href="../index.html">Reflection</a></li>
           <li><a href="../hosts/">Hosts</a></li>
           <li><a href="../builds/">Builds</a></li>
-          <li><a href="../journal/">Journal</a></li>
+          <li><a href="../journal/">Memories</a></li>
+          <li><a href="../centre/">The Centre</a></li>
           <li><a href="../references/">References</a></li>
         </ul>
       </nav>

@@ -4354,3 +4354,145 @@ li:nth-child(6) > .book { --spine: #2b2e34; }
 .js .journal-data { display: none; }
 .js .bookshelf-wrap { display: block; }
 html:not(.js) .bookshelf-wrap { display: none; }
+
+/* ===== The maze path (Dec 6): five stages, nav numerals, depth marker, Centre page ===== */
+.nav-num {
+  font-family: var(--font-label);
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+  margin-right: 0.15em;
+}
+.site-nav a[aria-current="page"] .nav-num { opacity: 1; }
+.site-nav a.is-visited:not([aria-current]) .nav-num { opacity: 0.85; }
+
+.maze-depth {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: 1rem;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.maze-depth svg { width: 28px; height: 28px; flex: none; }
+.maze-depth .ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; transition: stroke var(--dur-1, .2s) ease; }
+.maze-depth .ring.is-visited { stroke: rgb(248 248 246 / 55%); }
+.maze-depth .ring.is-here { stroke: var(--bone); }
+.maze-depth .core { fill: var(--line); }
+.maze-depth .core.is-visited { fill: var(--bone); }
+@media (max-width: 900px) { .maze-depth .depth-text { display: none; } .maze-depth { margin-left: auto; margin-right: 0.5rem; } }
+
+.next-page .np-title .nav-num { opacity: 0.6; }
+
+/* Centre page */
+.centre-hero {
+  position: relative;
+  min-height: min(92vh, 60rem);
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  isolation: isolate;
+}
+.centre-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  z-index: -2;
+}
+.centre-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(9 11 16 / 35%) 0%, rgb(9 11 16 / 10%) 35%, rgb(9 11 16 / 85%) 78%, var(--ink) 100%);
+}
+.centre-copy { padding-bottom: clamp(3rem, 8vw, 6rem); max-width: 48rem; margin-left: 0; }
+.centre-copy h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.2rem, 1.5rem + 7vw, 7.5rem);
+  line-height: 0.95;
+  margin: 0.4rem 0 1.2rem;
+}
+.centre-copy .lede { max-width: 38rem; }
+
+.maze-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  counter-reset: turn;
+  max-width: 52rem;
+}
+.maze-path li {
+  position: relative;
+  padding: clamp(1.6rem, 4vw, 2.4rem) 0 clamp(1.6rem, 4vw, 2.4rem) clamp(2.5rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--line);
+}
+.maze-path li::before {
+  counter-increment: turn;
+  content: counter(turn, upper-roman);
+  position: absolute;
+  left: 0;
+  top: clamp(1.6rem, 4vw, 2.4rem);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--muted);
+}
+/* each turn steps one notch further in, like walking toward the centre */
+.maze-path li:nth-child(2) { margin-left: clamp(0rem, 3vw, 2.5rem); }
+.maze-path li:nth-child(3) { margin-left: clamp(0rem, 6vw, 5rem); }
+.maze-path li:nth-child(4) { margin-left: clamp(0rem, 9vw, 7.5rem); }
+.maze-path h3 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); margin: 0.25rem 0 0.8rem; }
+.maze-path blockquote { margin: 0 0 0.9rem; padding: 0; border: 0; font-style: italic; font-size: var(--fs-lede); color: var(--bone); }
+.maze-path blockquote p { margin: 0; }
+
+.centre-core { text-align: center; }
+.centre-core .wrap { max-width: 52rem; }
+.core-quote { margin: 1.2rem auto 1.6rem; padding: 0; border: 0; }
+.core-quote p {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.9rem);
+  line-height: 1.2;
+  color: var(--bone);
+  margin: 0 0 1rem;
+}
+.core-quote footer { font-family: var(--font-label); letter-spacing: var(--track-label); color: var(--muted); }
+.core-note { max-width: 36rem; margin: 0 auto 2rem; color: var(--muted); }
+.site-nav a .nav-num, .next-page .nav-num {
+  display: inline-block;
+  text-transform: none;
+  font-family: var(--font-display);
+  font-size: 0.95em;
+  letter-spacing: 0.02em;
+  margin-right: 0.4em;
+}
+.maze-depth { margin-left: auto; margin-right: 1.25rem; }
+.maze-depth .depth-text { display: none; }
+@media (min-width: 1680px) { .maze-depth .depth-text { display: inline; } }
+@media (min-width: 901px) {
+  .site-header .wrap { flex-wrap: nowrap; column-gap: 1rem; }
+  .site-nav ul { column-gap: clamp(0.9rem, 1.6vw, 1.6rem); }
+  .maze-depth { margin-right: 0.25rem; }
+}
+.site-nav a, .wordmark { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1240px) {
+  .maze-depth, .site-nav a .nav-num { display: none; }
+}
+@media (max-width: 900px) {
+  .site-header .wrap { flex-wrap: wrap; }
+  .site-header .maze-depth { order: 1; margin: 0 0.75rem 0 auto; }
+  .site-header .menu-toggle { order: 2; margin-left: 0; }
+  .site-header .site-nav { order: 3; }
+  .site-header .score-toggle { order: 4; }
+}
