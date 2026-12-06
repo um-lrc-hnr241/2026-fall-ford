@@ -1377,3 +1377,111 @@
     el.addEventListener("blur", function () { on(""); });
   });
 })();
+
+/* ===== The maze journey (Dec 6): a labyrinth map that shows how deep you are, a gate into the next ring,
+   darkness that closes in as you go deeper, and an arrival map at the centre ===== */
+(function mazeJourney() {
+  var stage = parseInt(document.body.getAttribute("data-stage") || "0", 10);
+  if (!stage) return;
+  document.documentElement.style.setProperty("--depth", stage);
+  document.body.classList.add("is-depth-" + stage);
+
+  var roman = ["", "I", "II", "III", "IV", "V"];
+  var names = ["", "Reflection", "The Hosts", "The Builds", "The Memories", "The Centre"];
+  var walls = [95, 77, 59, 41, 23];          /* wall radii, outside in */
+  var lanes = [86, 68, 50, 32];              /* corridors I-IV; V is the centre */
+  var gates = [180, 60, 250, 120, 320];      /* opening in each wall (deg, 0 = top, clockwise) */
+  function pt(r, d) { var t = d * Math.PI / 180; return [(100 + r * Math.sin(t)).toFixed(2), (100 - r * Math.cos(t)).toFixed(2)]; }
+  function cw(a, b) { return ((b - a) % 360 + 360) % 360; }
+
+  /* walls with a gap at each gate */
+  var wallD = walls.map(function (r, i) {
+    var half = (9 / r) * 180 / Math.PI, s = pt(r, gates[i] + half), e = pt(r, gates[i] - half);
+    return "M" + s + " A" + r + " " + r + " 0 1 1 " + e;
+  }).join(" ");
+  /* a few short spurs so it reads as a maze, not as rings */
+  var spurs = [[95, 77, 100], [95, 77, 145], [77, 59, 300], [77, 59, 20], [59, 41, 165], [59, 41, 215], [41, 23, 20], [41, 23, 80]];
+  wallD += spurs.map(function (s) { return " M" + pt(s[0], s[2]) + " L" + pt(s[1], s[2]); }).join("");
+
+  /* the one true path, and the length walked by the end of each stage */
+  var d = "M" + pt(108, gates[0]), len = 0, ends = [0];
+  var prevR = 108;
+  for (var i = 0; i < 4; i++) {
+    var r = lanes[i], a = gates[i], b = gates[i + 1], sweep = cw(a, b);
+    d += " L" + pt(r, a); len += prevR - r;
+    d += " A" + r + " " + r + " 0 " + (sweep > 180 ? 1 : 0) + " 1 " + pt(r, b); len += r * sweep * Math.PI / 180;
+    ends.push(len); prevR = r;
+  }
+  d += " L100 100"; len += prevR; ends.push(len);
+  /* where each stage's label sits: halfway along its corridor */
+  function labelAt(k) { if (k === 5) return ["100", "100"]; return pt(lanes[k - 1], gates[k - 1] + cw(gates[k - 1], gates[k]) / 2); }
+
+  function svg(upTo, opts) {
+    opts = opts || {};
+    var lit = ends[upTo], here = upTo === 5 ? ["100", "100"] : pt(lanes[upTo - 1], gates[upTo]);
+    var marks = "";
+    for (var k = 1; k <= 5; k++) {
+      var p = labelAt(k), cls = "mz-num" + (k <= upTo ? " is-lit" : "") + (k === stage ? " is-here" : "");
+      var t = '<text class="' + cls + '" x="' + p[0] + '" y="' + p[1] + '">' + roman[k] + "</text>";
+      marks += opts.links ? '<a href="' + opts.links[k] + '" aria-label="' + roman[k] + " " + names[k] + '">' + t + "</a>" : t;
+    }
+    return '<svg class="mz" viewBox="-6 -6 212 212" aria-hidden="' + (opts.links ? "false" : "true") + '" role="' + (opts.links ? "group" : "presentation") + '">' +
+      '<circle class="mz-floor" cx="100" cy="100" r="95"/>' +
+      '<path class="mz-walls" d="' + wallD + '"/>' +
+      '<path class="mz-path" d="' + d + '" style="--lit:' + lit.toFixed(1) + ";--next:" + ends[Math.min(upTo + 1, 5)].toFixed(1) + ";--all:" + len.toFixed(1) + '"/>' +
+      '<circle class="mz-core" cx="100" cy="100" r="7"/>' +
+      '<circle class="mz-here" cx="' + here[0] + '" cy="' + here[1] + '" r="4.2"/>' + marks + "</svg>";
+  }
+
+  /* 1. the gate at the foot of each page */
+  var np = document.querySelector(".next-page a");
+  if (np && stage < 5) {
+    np.classList.add("mz-gate");
+    np.insertAdjacentHTML("afterbegin", '<span class="mz-wrap">' + svg(stage) + "</span>");
+    var depthNote = document.createElement("span");
+    depthNote.className = "mz-depth";
+    depthNote.textContent = "You are at depth " + roman[stage] + " of V";
+    np.querySelector(".label").insertAdjacentElement("beforebegin", depthNote);
+  }
+
+  /* 2. darkness closes in on the way deeper */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (np && !reduce) {
+    np.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      var r = np.querySelector(".mz-here") || np, b = r.getBoundingClientRect();
+      var veil = document.createElement("div");
+      veil.className = "mz-veil";
+      veil.style.setProperty("--x", (b.left + b.width / 2) + "px");
+      veil.style.setProperty("--y", (b.top + b.height / 2) + "px");
+      document.body.appendChild(veil);
+      np.classList.add("is-going");
+      requestAnimationFrame(function () { veil.classList.add("is-on"); });
+      setTimeout(function () { location.href = np.href; }, 720);
+    });
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      var v = document.querySelector(".mz-veil"); if (v) v.remove();
+      np.classList.remove("is-going");
+    });
+  }
+
+  /* 3. the centre: the whole maze, and how much of it you actually walked */
+  var map = document.querySelector(".mz-map");
+  if (map) {
+    var seen = [];
+    try { seen = JSON.parse(localStorage.getItem("ford-path") || "[]"); } catch (e) {}
+    var links = ["", "../index.html", "../hosts/", "../builds/", "../journal/", "./"];
+    map.querySelector(".mz-map-fig").innerHTML = svg(5, { links: links });
+    var walked = [1, 2, 3, 4].filter(function (k) { return seen.indexOf(k) >= 0; });
+    var missed = [1, 2, 3, 4].filter(function (k) { return seen.indexOf(k) < 0; });
+    var note = map.querySelector(".mz-map-note");
+    if (!missed.length) {
+      note.innerHTML = "You walked every turn of the maze to reach the centre: Reflection, the hosts, the builds and the memories.";
+    } else {
+      note.innerHTML = "You walked " + walked.length + " of the four turns on the way in. The maze still holds " +
+        missed.map(function (k) { return '<a href="' + links[k] + '">' + names[k] + "</a>"; }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".";
+    }
+  }
+})();

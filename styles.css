@@ -4627,3 +4627,59 @@ html:not(.js) .bookshelf-wrap { display: none; }
   .codex-leaf { top: 0.4rem; bottom: 0.4rem; width: calc(50% - 0.4rem); }
   .codex-leaf.from-left { left: 0.4rem; }
 }
+
+/* ===== The maze journey (Dec 6) ===== */
+/* darkness closes in with depth: a vignette that tightens from I to V */
+body[data-stage]::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  background: radial-gradient(ellipse at 50% 45%, transparent calc(78% - var(--depth, 0) * 7%), rgb(2 3 6 / calc(var(--depth, 0) * 7%)) 100%);
+}
+body[data-stage="0"]::after, body:not([data-stage])::after { display: none; }
+
+/* the labyrinth */
+.mz { width: 100%; height: auto; display: block; overflow: visible; }
+.mz-floor { fill: rgb(10 16 30 / 70%); stroke: none; }
+.mz-walls { fill: none; stroke: rgb(248 248 246 / 26%); stroke-width: 2.4; stroke-linecap: round; }
+.mz-path {
+  fill: none; stroke: var(--bone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: var(--lit) 4000; filter: drop-shadow(0 0 3px rgb(248 248 246 / 55%));
+  transition: stroke-dasharray 0.9s cubic-bezier(.2,.7,.2,1);
+}
+.mz-core { fill: rgb(248 248 246 / 12%); stroke: rgb(248 248 246 / 35%); stroke-width: 1.2; }
+.mz-here { fill: var(--bone); filter: drop-shadow(0 0 6px rgb(248 248 246 / 90%)); transition: opacity .3s ease; }
+.mz-num {
+  font-family: var(--font-display); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
+  fill: rgb(248 248 246 / 34%); paint-order: stroke; stroke: rgb(6 9 16); stroke-width: 4px; stroke-linejoin: round;
+}
+.mz-num.is-lit { fill: rgb(248 248 246 / 80%); }
+.mz-num.is-here { fill: var(--bone); font-size: 13px; }
+.mz a:hover .mz-num, .mz a:focus-visible .mz-num { fill: var(--copper); }
+
+/* the gate at the foot of each page */
+.next-page a.mz-gate { grid-template-columns: clamp(9rem, 22vw, 15rem) 1fr; column-gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.mz-gate .mz-wrap { grid-row: 1 / span 5; }
+.mz-gate .mz-depth { font-family: var(--font-label, inherit); font-variant: small-caps; letter-spacing: .14em; color: var(--ash); font-size: .85rem; }
+.mz-gate:hover .mz-path, .mz-gate:focus-visible .mz-path { stroke-dasharray: var(--next) 4000; }
+.mz-gate:hover .mz-here, .mz-gate:focus-visible .mz-here { opacity: 0; }
+.mz-gate.is-going .mz-path { stroke-dasharray: var(--next) 4000; }
+@media (max-width: 640px) {
+  .next-page a.mz-gate { grid-template-columns: 1fr; text-align: left; }
+  .mz-gate .mz-wrap { grid-row: auto; width: 11rem; margin-bottom: .75rem; }
+}
+
+/* the walk deeper: darkness spreads from the lit point */
+.mz-veil {
+  position: fixed; inset: 0; z-index: 9999; background: #030409; pointer-events: none;
+  clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .7s cubic-bezier(.6,0,.3,1);
+}
+.mz-veil.is-on { clip-path: circle(150vmax at var(--x) var(--y)); }
+
+/* the centre: the whole maze */
+.mz-map { display: grid; grid-template-columns: minmax(14rem, 26rem) 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+.mz-map .mz-path { stroke-dasharray: var(--all) 4000; }
+.mz-map .mz-num { font-size: 12px; cursor: pointer; }
+.mz-map-copy h2 { margin: .2em 0 .4em; }
+.mz-map-note { color: var(--ash); }
+.mz-map-note a { color: var(--bone); }
+@media (max-width: 760px) { .mz-map { grid-template-columns: 1fr; } .mz-map-fig { max-width: 20rem; margin-inline: auto; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .mz-path { transition: none; } }
