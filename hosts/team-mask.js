@@ -72,8 +72,12 @@ function init() {
     z += 0.06 * gauss(y - 0.2, 0.07) * front * 2.2;
     for (const ex of [-0.3, 0.3]) z -= 0.11 * gauss(Math.hypot(x - ex, (y - 0.1) * 1.3), 0.12) * front * 2;
     for (const cx of [-0.36, 0.36]) z += 0.05 * gauss(Math.hypot(x - cx, y + 0.12), 0.12) * front * 2;
-    // lips
-    z += 0.04 * gauss(Math.hypot(x * 0.6, y + 0.48), 0.07) * front * 2;
+    // a cheeky smile: lips follow an upturned curve, the right corner pulled higher
+    const ly = -0.535 + 2.6 * x * x + 0.12 * x;
+    z += 0.04 * gauss(y - ly, 0.045) * gauss(x, 0.17) * front * 2;
+    // smile lines: cheeks lifted toward the corners, one dimple on the high side
+    for (const cx of [-0.27, 0.27]) z += 0.035 * gauss(Math.hypot(x - cx, (y + 0.33) * 1.2), 0.1) * front * 2;
+    z -= 0.018 * gauss(Math.hypot(x - 0.215, y + 0.43), 0.03) * front * 2;
     return new THREE.Vector3(x, y, z);
   }
 
@@ -89,7 +93,12 @@ function init() {
     }
     almond(1024 * 0.385, 1024 * 0.465, 58, 20, 0.08);
     almond(1024 * 0.615, 1024 * 0.465, 58, 20, -0.08);
-    almond(512, 1024 * 0.655, 62, 6, 0);
+    // the smile: a crescent, the right corner (viewer's right) higher, a smirk
+    g.beginPath();
+    g.moveTo(512 - 78, 1024 * 0.646);
+    g.quadraticCurveTo(512 - 4, 1024 * 0.676, 512 + 82, 1024 * 0.632);
+    g.quadraticCurveTo(512 + 8, 1024 * 0.706, 512 - 78, 1024 * 0.646);
+    g.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
   })();
 
@@ -128,6 +137,33 @@ function init() {
   glow.scale.setScalar(0.975);
   mask.add(glow);
 
+  /* a sculpted ear: outline wider at the top, a lobe below; raised helix rim,
+     antihelix ridge, a hollow bowl (concha) leading in. Local +z faces outward. */
+  function makeEar() {
+    const NR = 22, NA = 64, pos = [], idx = [];
+    for (let j = 0; j <= NR; j++) for (let i = 0; i <= NA; i++) {
+      const r = j / NR, a = (i / NA) * PI * 2;
+      const sa = Math.sin(a), ca = Math.cos(a);
+      const w = 0.58 * (0.8 + 0.2 * sa) * (sa < -0.5 ? 0.85 : 1);
+      const x = r * w * ca, y = r * sa * (sa < 0 ? 0.95 : 1);
+      let z = 0.16 * gauss(r - 0.9, 0.07) * (1 - 0.45 * gauss(a - 1.5 * PI, 0.5))      // helix rim (softer at the lobe)
+            + 0.08 * gauss(r - 0.62, 0.07) * (sa > -0.35 ? 1 : 0.25)                     // antihelix
+            - 0.16 * gauss(Math.hypot(x + 0.06, (y + 0.08) * 0.9), 0.2)                  // concha bowl
+            + 0.06 * gauss(Math.hypot(x + 0.36, y + 0.12), 0.07)                         // tragus
+            + 0.05 * gauss(Math.hypot(x, y + 0.82), 0.16)                                // fleshy lobe
+            - 0.06 * r * r;                                                              // curls back at the edge
+      pos.push(x, y, z);
+    }
+    for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) {
+      const a = j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    return geo;
+  }
+
   const plates = [];
   function plate(id, ranges, extra) {
     const g = new THREE.Group();
@@ -152,12 +188,14 @@ function init() {
   plate("tiham", [[0.04, 0.96, 0.10, 0.36]]);
   plate("erica", [[0.20, 0.80, 0.36, 0.53]]);
   plate("elijah", [[0.04, 0.20, 0.36, 0.70], [0.80, 0.96, 0.36, 0.70]], (g) => {
+    const earMat = porcelain.clone(); earMat.alphaMap = null; earMat.alphaTest = 0; earMat.side = THREE.DoubleSide;
+    const earGeo = makeEar();
     for (const s of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 12, 32, PI * 1.25), porcelain.clone());
+      const ear = new THREE.Mesh(earGeo, earMat);
       ear.userData.id = "elijah";
-      ear.position.set(s * 0.8, 0.06, -0.02);
-      ear.rotation.set(0, s * 1.25, s > 0 ? -1.95 : 1.95 - PI * 0.25 + PI);
-      ear.scale.set(0.9, 1.25, 1);
+      ear.position.set(s * 0.795, -0.03, -0.06);
+      ear.rotation.set(0, s * (PI / 2 - 0.42), s * -0.12);
+      ear.scale.set(0.2 * -s, 0.22, 0.2);
       g.add(ear);
     }
   });

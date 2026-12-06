@@ -4979,3 +4979,71 @@ body::before {
 }
 .centre-hero--lantern.is-awake .lantern-words:not(.lantern-lit) .lw { color: rgb(245 232 205 / 30%); }
 .centre-hero--lantern.is-awake .lantern-count { color: #fff3dc; }
+
+/* ---------- Host profiles: portrait behind the mask ---------- */
+.host-profile .hp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 330px); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
+.hp-portrait { margin: 0; perspective: 900px; }
+.hp-card { --rx: 0deg; --ry: 0deg; --sx: 40%; --sy: 30%; position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 1px solid var(--line); border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; background: radial-gradient(120% 90% at 50% 20%, #1b2a44 0%, #0c1018 70%); cursor: pointer; overflow: hidden; transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .4s; box-shadow: 0 30px 80px -30px rgba(143,163,192,.35), inset 0 0 0 1px rgba(255,255,255,.04); }
+.hp-card:hover, .hp-card:focus-visible { box-shadow: 0 40px 90px -30px rgba(207,220,242,.45), inset 0 0 0 1px rgba(255,255,255,.08); }
+.hp-under { position: absolute; inset: 0; display: grid; place-items: center; }
+.hp-under img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(.85) contrast(1.05) brightness(.9); transform: scale(1.08); transition: filter .9s, transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.hp-card.is-off .hp-under img { filter: grayscale(0) brightness(1); transform: scale(1); }
+.hp-void { font-family: "Cormorant Garamond", var(--font-display); font-size: clamp(5rem, 12vw, 8rem); color: rgba(223,228,236,.16); text-align: center; line-height: 1; }
+.hp-void small { display: block; margin-top: .6rem; font: italic 500 1rem "Cormorant Garamond", serif; color: var(--ash); letter-spacing: .02em; }
+.hp-mask { position: absolute; inset: 6% 8% 2%; width: 84%; height: 92%; filter: drop-shadow(0 18px 24px rgba(0,0,0,.55)); transition: transform 1.1s cubic-bezier(.65,0,.25,1), opacity .9s ease .25s; transform-origin: 50% 0; }
+.hp-card.is-off .hp-mask { transform: translateY(-62%) rotate(-14deg) scale(.82); opacity: 0; }
+.hp-mask .p-face, .hp-mask .p-ears path { fill: url(#hpPorc); stroke: rgba(255,255,255,.35); stroke-width: .8; }
+.hp-mask .p-brain { fill: rgba(255,255,255,0); stroke: rgba(9,11,16,.28); stroke-width: 1; stroke-dasharray: 3 4; }
+.hp-mask .p-eyes path { fill: #0b1220; }
+.hp-mask .p-nose { fill: none; stroke: rgba(9,11,16,.38); stroke-width: 2; stroke-linejoin: round; }
+.hp-mask .p-mouth { fill: #0b1220; }
+.hp-mask .p-imp circle, .hp-mask .p-imp path { fill: #d9dde6; stroke: #d9dde6; stroke-width: 2; stroke-linecap: round; }
+@keyframes hpLit { 0%, 100% { filter: drop-shadow(0 0 2px rgba(207,220,242,.5)); } 50% { filter: drop-shadow(0 0 10px rgba(207,220,242,.95)); } }
+.hp-mask[data-part="brain"] .p-brain { fill: rgba(207,220,242,.32); stroke: #fff; stroke-dasharray: none; animation: hpLit 2.8s ease-in-out infinite; }
+.hp-mask[data-part="eyes"] .p-eyes path { fill: #cfdcf2; animation: hpLit 2.8s ease-in-out infinite; }
+.hp-mask[data-part="ears"] .p-ears path { fill: #fff; stroke: #cfdcf2; stroke-width: 2; animation: hpLit 2.8s ease-in-out infinite; }
+.hp-mask[data-part="imp"] .p-imp circle, .hp-mask[data-part="imp"] .p-imp path { fill: #fff; stroke: #fff; animation: hpLit 2.8s ease-in-out infinite; }
+.hp-mask[data-part="nose"] .p-nose { stroke: #cfdcf2; stroke-width: 3.5; animation: hpLit 2.8s ease-in-out infinite; }
+.hp-mask[data-part="mouth"] .p-mouth { fill: #cfdcf2; animation: hpLit 2.8s ease-in-out infinite; }
+.hp-sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 35% at var(--sx) var(--sy), rgba(255,255,255,.14), transparent 70%); mix-blend-mode: screen; }
+.hp-portrait figcaption { display: flex; justify-content: space-between; align-items: baseline; margin-top: .9rem; gap: 1rem; }
+.hp-hint { font: italic 500 .95rem "Cormorant Garamond", serif; color: var(--ash); }
+
+.hp-track { margin-top: 2.2rem; }
+.hp-track ol { list-style: none; display: grid; grid-template-columns: repeat(8, 1fr); gap: .45rem; margin: .7rem 0 0; padding: 0; position: relative; }
+.hp-track ol::before { content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 1px; background: var(--line); }
+.hp-track li { position: relative; }
+.hp-track a { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); background: var(--ink); color: var(--taupe); text-decoration: none; font: 600 .8rem "Cormorant SC", serif; letter-spacing: .04em; transition: transform .25s, background .25s, color .25s, box-shadow .25s; }
+.hp-track li[data-state="read"] a { background: var(--bone); color: var(--ink); border-color: var(--bone); box-shadow: 0 0 18px rgba(223,228,236,.35); }
+.hp-track li[data-state="team"] a { border-color: var(--gold); color: var(--gold); }
+.hp-track a:hover, .hp-track a:focus-visible { transform: translateY(-4px) scale(1.08); }
+.hp-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; margin: 1.1rem 0 0; color: var(--ash); font-size: .95rem; }
+.hp-stats b { display: block; font: 500 clamp(1.8rem, 3.4vw, 2.5rem)/1 "Cormorant Garamond", serif; color: var(--bone); font-variant-numeric: lining-nums tabular-nums; }
+.hp-min { margin-left: .5rem; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .06em; color: var(--taupe); }
+
+.hp-ring { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--line); text-align: center; }
+.hp-ring ul { list-style: none; margin: 1.4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.8rem, 3vw, 2.2rem); }
+.hp-ring a { display: grid; justify-items: center; gap: .35rem; text-decoration: none; color: var(--ash); width: 6.4rem; }
+.hp-dot { width: 4.6rem; height: 4.6rem; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--line); background: radial-gradient(circle at 40% 30%, #2b3550, #0c1018); transition: transform .3s, border-color .3s, box-shadow .3s; }
+.hp-dot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1); transition: filter .4s; }
+.hp-dot i { font: 500 1.9rem "Cormorant Garamond", serif; font-style: normal; color: var(--gold); }
+.hp-ring b { font: 500 1.15rem "Cormorant Garamond", serif; color: var(--bone); }
+.hp-ring small { font-size: .8rem; font-style: italic; }
+.hp-ring a:hover .hp-dot, .hp-ring a:focus-visible .hp-dot, .hp-ring .is-me .hp-dot { transform: translateY(-4px); border-color: var(--bone); box-shadow: 0 0 24px rgba(207,220,242,.35); }
+.hp-ring a:hover .hp-dot img, .hp-ring .is-me .hp-dot img { filter: grayscale(0); }
+@media (max-width: 760px) {
+  .host-profile .hp-grid { grid-template-columns: 1fr; }
+  .hp-portrait { order: -1; width: min(72vw, 300px); margin-inline: auto; }
+  .hp-track ol { gap: .3rem; }
+}
+.hp-mask { inset: 3% -2% -4%; width: 104%; height: 101%; }
+.hp-under img { filter: grayscale(1) brightness(.32) blur(3px); }
+.hp-card.is-off .hp-under img { filter: grayscale(0) brightness(1) blur(0); }
+@keyframes hpLit2 { 0%, 100% { filter: drop-shadow(0 0 2px rgba(111,135,173,.6)); opacity: .85; } 50% { filter: drop-shadow(0 0 9px rgba(143,163,192,1)); opacity: 1; } }
+.hp-mask[data-part] .p-mouth, .hp-mask[data-part] .p-eyes path { animation: none; }
+.hp-mask[data-part="mouth"] .p-mouth, .hp-mask[data-part="eyes"] .p-eyes path { fill: #5b77a6; animation: hpLit2 2.6s ease-in-out infinite; }
+.hp-mask[data-part="ears"] .p-ears path { fill: #8fa3c0; stroke: #fff; animation: hpLit2 2.6s ease-in-out infinite; }
+.hp-mask[data-part="nose"] .p-nose { stroke: #5b77a6; animation: hpLit2 2.6s ease-in-out infinite; }
+.hp-mask[data-part="brain"] .p-brain { fill: rgba(91,119,166,.38); stroke: #5b77a6; animation: hpLit2 2.6s ease-in-out infinite; }
+.hp-mask[data-part="imp"] .p-imp circle, .hp-mask[data-part="imp"] .p-imp path { fill: #8fa3c0; stroke: #8fa3c0; animation: hpLit2 2.6s ease-in-out infinite; }
+.member-page nav.section[aria-label="Other hosts"] { display: none; }

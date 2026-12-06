@@ -1688,3 +1688,115 @@ var FordMaze = (function () {
     requestAnimationFrame(tick);
   })(t0);
 })();
+
+/* ---------- Host profiles: portrait behind a porcelain mask, their part lit,
+   the eight-build track, reading times, and the six hosts as a ring ---------- */
+(function hostProfile() {
+  var head = document.querySelector(".host-profile");
+  if (!head) return;
+  var m = location.pathname.match(/\/(tiham|erica|elijah|amogh|augustus|grace)\//);
+  if (!m) return;
+  var id = m[1];
+  var order = ["tiham", "erica", "elijah", "amogh", "augustus", "grace"];
+  var H = {
+    tiham: ["Tiham", "brain", "The brain"], erica: ["Erica", "eyes", "The eyes"],
+    elijah: ["Elijah", "ears", "The ears"], amogh: ["Amogh", "imp", "The imp at the ear"],
+    augustus: ["Augustus", "nose", "The nose"], grace: ["Grace", "mouth", "The mouth"]
+  };
+  var photo = { erica: 1, grace: 1, elijah: 1 };
+  var me = H[id], wrap = head.querySelector(".wrap");
+
+  function face(part) {
+    return '<svg class="hp-mask" viewBox="0 0 220 270" aria-hidden="true" data-part="' + part + '">' +
+      '<defs><radialGradient id="hpPorc" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#fbfaf7"/><stop offset=".65" stop-color="#d9dbe0"/><stop offset="1" stop-color="#8e96a5"/></radialGradient></defs>' +
+      '<g class="p-ears"><path d="M35 112 C14 104 10 150 33 162 C27 148 25 128 35 112Z"/><path d="M185 112 C206 104 210 150 187 162 C193 148 195 128 185 112Z"/></g>' +
+      '<path class="p-face" d="M110 14 C162 14 188 60 186 122 C184 184 150 246 110 256 C70 246 36 184 34 122 C32 60 58 14 110 14Z"/>' +
+      '<path class="p-brain" d="M110 14 C162 14 188 60 186 96 L34 96 C32 60 58 14 110 14Z"/>' +
+      '<g class="p-eyes"><path d="M62 122 Q80 106 98 122 Q80 134 62 122Z"/><path d="M122 122 Q140 106 158 122 Q140 134 122 122Z"/></g>' +
+      '<path class="p-nose" d="M110 126 L100 172 L116 172"/>' +
+      '<path class="p-mouth" d="M82 196 Q108 218 140 188 Q110 206 82 196Z"/>' +
+      '<g class="p-imp"><circle cx="203" cy="80" r="7"/><path d="M198 75 L196 66 L201 73 M208 75 L210 66 L205 73"/><path d="M203 87 L203 100"/></g>' +
+      "</svg>";
+  }
+
+  /* portrait card */
+  var fig = document.createElement("figure");
+  fig.className = "hp-portrait" + (photo[id] ? " has-photo" : "");
+  fig.innerHTML =
+    '<button type="button" class="hp-card" aria-pressed="false" aria-label="Take ' + me[0] + '’s mask off">' +
+    '<span class="hp-under">' + (photo[id]
+      ? '<img src="../images/headshots/' + id + '.jpg" alt="' + me[0] + '" loading="eager">'
+      : '<span class="hp-void">' + me[0].charAt(0) + '<small>No face behind this one yet</small></span>') + "</span>" +
+    face(me[1]) + '<span class="hp-sheen"></span></button>' +
+    '<figcaption><span class="label">' + me[2] + '</span><span class="hp-hint">Tap the mask</span></figcaption>';
+  var text = document.createElement("div");
+  text.className = "hp-text";
+  while (wrap.firstChild) text.appendChild(wrap.firstChild);
+  wrap.classList.add("hp-grid");
+  wrap.appendChild(text); wrap.appendChild(fig);
+
+  var card = fig.querySelector(".hp-card");
+  card.addEventListener("click", function () {
+    var on = !card.classList.contains("is-off");
+    card.classList.toggle("is-off", on);
+    card.setAttribute("aria-pressed", on ? "true" : "false");
+    fig.querySelector(".hp-hint").textContent = on ? "Put it back on" : "Tap the mask";
+  });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--rx", (-y * 14).toFixed(2) + "deg");
+      card.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
+      card.style.setProperty("--sx", (50 + x * 80).toFixed(1) + "%");
+      card.style.setProperty("--sy", (50 + y * 80).toFixed(1) + "%");
+    });
+    card.addEventListener("pointerleave", function () { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
+  }
+
+  /* eight-build track + reading time */
+  var words = 0, posted = 0, dots = "";
+  for (var n = 1; n <= 8; n++) {
+    var e = document.getElementById("build-" + n), st = "ahead", w = 0;
+    if (e) {
+      var pr = e.querySelector(".essay .prose");
+      if (pr) { w = (pr.textContent.match(/\S+/g) || []).length; st = "read"; posted++; words += w;
+        var sm = e.querySelector(".essay summary");
+        if (sm && !sm.querySelector(".hp-min")) sm.insertAdjacentHTML("beforeend", ' <span class="hp-min">' + Math.max(1, Math.round(w / 230)) + " min</span>");
+      } else if (e.querySelector('a[href*="builds/"]')) { st = "team"; posted++; }
+    }
+    var tip = st === "read" ? w + " words" : st === "team" ? "Team build" : "Still being built";
+    dots += '<li data-state="' + st + '"><a href="' + (e ? "#build-" + n : "#builds") + '" title="Build ' + n + " · " + tip + '"><span>' + ["I","II","III","IV","V","VI","VII","VIII"][n - 1] + "</span></a></li>";
+  }
+  var track = document.createElement("div");
+  track.className = "hp-track";
+  track.innerHTML = '<p class="label">Eight builds</p><ol>' + dots + "</ol>" +
+    '<p class="hp-stats"><span><b data-count="' + posted + '">0</b> of 8 built</span><span><b data-count="' + words + '">0</b> words written</span><span><b data-count="' + Math.round(words / 230) + '">0</b> min to read</span></p>';
+  text.appendChild(track);
+  var started = false;
+  function count() {
+    if (started) return; started = true;
+    track.querySelectorAll("b[data-count]").forEach(function (b) {
+      var to = +b.getAttribute("data-count"), t0 = performance.now();
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / 1200); k = 1 - Math.pow(1 - k, 3);
+        b.textContent = Math.round(to * k).toLocaleString();
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    });
+  }
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { count(); o.disconnect(); } }).observe(track);
+  else count();
+
+  /* the six hosts, one ring */
+  var ring = document.createElement("section");
+  ring.className = "hp-ring wrap";
+  ring.setAttribute("aria-label", "The other hosts");
+  ring.innerHTML = '<p class="label">Six plates, one face</p><ul>' + order.map(function (k) {
+    var h = H[k];
+    return '<li' + (k === id ? ' class="is-me"' : "") + '><a href="../' + k + '/"' + (k === id ? ' aria-current="page"' : "") + ">" +
+      '<span class="hp-dot">' + (photo[k] ? '<img src="../images/headshots/' + k + '.jpg" alt="" loading="lazy">' : "<i>" + h[0].charAt(0) + "</i>") + "</span>" +
+      "<b>" + h[0] + "</b><small>" + h[2] + "</small></a></li>";
+  }).join("") + "</ul>";
+  var nextNav = document.querySelector("main .next-page");
+  if (nextNav) nextNav.parentNode.insertBefore(ring, nextNav); else document.querySelector("main").appendChild(ring);
+})();
