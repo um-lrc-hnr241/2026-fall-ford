@@ -1830,165 +1830,308 @@ var FordMaze = (function () {
   if (nextNav) nextNav.parentNode.insertBefore(ring, nextNav); else document.querySelector("main").appendChild(ring);
 })();
 
-/* ---------- Analysis mode: freeze the park and read a host back to the visitor.
-   A small diamond (or the A key) stops all motion, greys the page and opens a
-   diagnostic panel. Reveries are sentences quoted word for word from the builds. ---------- */
-(function analysisMode() {
-  var header = document.querySelector(".site-header");
+/* ---------- Below the park: the interrogation room.
+   The diamond (or the A key) drops the visitor out of the site into a dark room
+   where the six hosts hang as wire masks. Question one; every answer is a
+   sentence quoted word for word from that host's own builds. ---------- */
+(function belowThePark() {
   var mark = document.querySelector(".wordmark");
-  if (!header || !mark) return;
+  if (!mark) return;
   var root = new URL(".", mark.href).href;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var HOSTS = {
-    tiham: ["Tiham", "The brain"], erica: ["Erica", "The eyes"], elijah: ["Elijah", "The ears"],
-    amogh: ["Amogh", "The imp at the ear"], augustus: ["Augustus", "The nose"], grace: ["Grace", "The mouth"]
+  var ORDER = ["tiham", "erica", "elijah", "amogh", "augustus", "grace"];
+  var H = {
+    tiham: ["Tiham", "The brain", "Recorder"], erica: ["Erica", "The eyes", "Designer"],
+    elijah: ["Elijah", "The ears", "Moderator"], amogh: ["Amogh", "The imp at the ear", "Devil’s advocate"],
+    augustus: ["Augustus", "The nose", "Checker"], grace: ["Grace", "The mouth", "Spokesperson"]
   };
-  var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
-  var STAGES = ["Reflection", "The Hosts", "The Builds", "Memories", "The Centre"];
-  var m = location.pathname.match(/\/(tiham|erica|elijah|amogh|augustus|grace)\//);
-  var me = m ? m[1] : "";
+  var QS = ["What do you believe?", "Where did that come from?", "Analyze that response."];
 
   var trig = document.createElement("button");
   trig.type = "button";
   trig.className = "an-trigger";
-  trig.setAttribute("aria-label", "Analysis mode");
-  trig.title = "Analysis mode (A)";
+  trig.setAttribute("aria-label", "Go below the park");
+  trig.title = "Below the park (A)";
   trig.innerHTML = '<span aria-hidden="true"></span>';
   document.body.appendChild(trig);
 
-  var ov = document.createElement("div");
-  ov.className = "an";
-  ov.setAttribute("role", "dialog");
-  ov.setAttribute("aria-modal", "true");
-  ov.setAttribute("aria-label", "Analysis mode");
-  ov.hidden = true;
-  ov.innerHTML =
-    '<div class="an-grid" aria-hidden="true"></div><div class="an-sweep" aria-hidden="true"></div>' +
-    '<p class="an-freeze" aria-hidden="true">All motion stopped</p>' +
-    '<aside class="an-panel">' +
-    '<p class="an-k">Analysis</p><h2 class="an-title"></h2>' +
-    '<dl class="an-list"></dl>' +
-    '<figure class="an-rev"><figcaption>Reverie</figcaption><blockquote></blockquote><a class="an-src"></a></figure>' +
-    '<div class="an-actions"><button type="button" class="an-again">Another reverie</button><button type="button" class="an-resume">Resume</button></div>' +
-    "</aside>";
-  document.body.appendChild(ov);
-  var title = ov.querySelector(".an-title"), list = ov.querySelector(".an-list");
-  var quote = ov.querySelector(".an-rev blockquote"), src = ov.querySelector(".an-src");
+  var room = document.createElement("div");
+  room.className = "ir";
+  room.setAttribute("role", "dialog");
+  room.setAttribute("aria-modal", "true");
+  room.setAttribute("aria-label", "Below the park");
+  room.hidden = true;
+  room.innerHTML =
+    '<div class="ir-stage"></div>' +
+    '<header class="ir-top"><p class="ir-k">Below the park</p><p class="ir-title">Six hosts. Ask one.</p>' +
+    '<button type="button" class="ir-back">Return to the park</button></header>' +
+    '<div class="ir-tags"></div>' +
+    '<section class="ir-talk" aria-live="polite">' +
+    '<p class="ir-hint">Choose a host to question.</p>' +
+    '<div class="ir-conv" hidden><p class="ir-who"><b></b><span></span></p>' +
+    '<p class="ir-q"></p><blockquote class="ir-a"></blockquote><a class="ir-src"></a>' +
+    '<div class="ir-qs">' + QS.map(function (q, i) { return '<button type="button" data-q="' + i + '">' + q + "</button>"; }).join("") +
+    '<button type="button" data-q="new">Another build</button></div></div>' +
+    "</section>";
+  document.body.appendChild(room);
+  var stageEl = room.querySelector(".ir-stage"), tagsEl = room.querySelector(".ir-tags");
+  var conv = room.querySelector(".ir-conv"), hint = room.querySelector(".ir-hint");
+  var whoB = room.querySelector(".ir-who b"), whoS = room.querySelector(".ir-who span");
+  var qEl = room.querySelector(".ir-q"), aEl = room.querySelector(".ir-a"), srcEl = room.querySelector(".ir-src");
+  var qBtns = room.querySelectorAll(".ir-qs button");
 
-  function sentences(doc) {
+  tagsEl.innerHTML = ORDER.map(function (k, i) {
+    return '<button type="button" data-k="' + k + '" style="--i:' + i + '"><b>' + H[k][0] + "</b><small>" + H[k][1] + "</small></button>";
+  }).join("");
+  var tags = tagsEl.querySelectorAll("button");
+
+  /* ---- the words ---- */
+  var data = null;
+  function split(t) {
+    return t.split(/(?<=[.!?][”’"]?\)?)\s+(?=[A-Z“"])/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 55 && s.length < 280 && /^[A-Z“"]/.test(s); });
+  }
+  function read(doc) {
     var out = [];
     for (var n = 1; n <= 8; n++) {
-      var pr = doc.querySelector("#build-" + n + " .essay .prose");
+      var e = doc.querySelector("#build-" + n), pr = e && e.querySelector(".essay .prose");
       if (!pr) continue;
-      pr.querySelectorAll("p").forEach(function (p) {
-        if (p.closest(".passage")) return;
-        (p.textContent.match(/[^.!?]+[.!?]+[”’"]?/g) || []).forEach(function (s) {
-          s = s.trim();
-          if (s.length > 70 && s.length < 230 && /^[A-Z“]/.test(s)) out.push({ s: s, n: n });
-        });
-      });
+      var paras = [];
+      pr.querySelectorAll("p").forEach(function (p) { if (!p.closest(".passage")) { var s = split(p.textContent); if (s.length) paras.push(s); } });
+      var t = e.querySelector(".entry-title");
+      if (paras.length) out.push({ n: n, title: t ? t.textContent.trim() : "", paras: paras });
     }
     return out;
   }
-  function words(doc) {
-    var w = 0, b = 0;
-    for (var n = 1; n <= 8; n++) {
-      var pr = doc.querySelector("#build-" + n + " .essay .prose");
-      if (pr) { b++; w += (pr.textContent.match(/\S+/g) || []).length; }
-    }
-    return [b, w];
-  }
-
-  var pool = [], cache = null;
-  function park() {
-    if (cache) return cache;
-    cache = Promise.all(Object.keys(HOSTS).map(function (k) {
-      if (k === me) return Promise.resolve([k, document]);
+  function load() {
+    if (data) return data;
+    var here = location.pathname.match(/\/(tiham|erica|elijah|amogh|augustus|grace)\//);
+    data = Promise.all(ORDER.map(function (k) {
+      if (here && here[1] === k) return Promise.resolve(read(document));
       return fetch(root + k + "/").then(function (r) { return r.text(); })
-        .then(function (t) { return [k, new DOMParser().parseFromString(t, "text/html")]; })
-        .catch(function () { return [k, null]; });
-    }));
-    return cache;
+        .then(function (t) { return read(new DOMParser().parseFromString(t, "text/html")); })
+        .catch(function () { return []; });
+    })).then(function (all) { var o = {}; ORDER.forEach(function (k, i) { o[k] = all[i]; }); return o; });
+    return data;
   }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-  var typing = 0;
-  function reverie() {
+  /* ---- the conversation ---- */
+  var host = "", build = null, typing = 0, words = {};
+  function say(text, source, href) {
     clearInterval(typing);
-    if (!pool.length) { quote.textContent = "No reveries recorded yet."; src.textContent = ""; src.removeAttribute("href"); return; }
-    var r = pool[Math.floor(Math.random() * pool.length)];
-    src.textContent = "— " + HOSTS[r.k][0] + ", Build " + r.n;
-    src.href = root + r.k + "/#build-" + r.n;
-    if (reduce) { quote.textContent = r.s; return; }
-    var i = 0; quote.textContent = "";
+    srcEl.textContent = ""; srcEl.removeAttribute("href");
+    function done() { if (source) { srcEl.textContent = source; if (href) srcEl.href = href; } }
+    if (reduce) { aEl.textContent = text; done(); return; }
+    var i = 0; aEl.textContent = "";
     typing = setInterval(function () {
-      i += 2; quote.textContent = r.s.slice(0, i);
-      if (i >= r.s.length) clearInterval(typing);
-    }, 22);
+      i += 2; aEl.textContent = text.slice(0, i);
+      if (i >= text.length) { clearInterval(typing); done(); }
+    }, 20);
   }
-  function rows(pairs) {
-    list.innerHTML = pairs.map(function (p, i) {
-      return '<div style="--i:' + i + '"><dt>' + p[0] + "</dt><dd>" + p[1] + "</dd></div>";
-    }).join("");
+  function setQs() {
+    var has = (words[host] || []).length > 0;
+    room.querySelector(".ir-qs").hidden = !has;
+    qBtns.forEach(function (b) {
+      var q = b.getAttribute("data-q");
+      b.disabled = !has || (q !== "0" && !build);
+      b.hidden = q === "new" && !build;
+    });
+  }
+  function choose(k) {
+    host = k; build = null;
+    tags.forEach(function (t) { t.classList.toggle("is-on", t.getAttribute("data-k") === k); });
+    hint.hidden = true; conv.hidden = false;
+    whoB.textContent = H[k][0];
+    whoS.textContent = H[k][1] + " · " + H[k][2];
+    qEl.textContent = "";
+    var n = (words[k] || []).length;
+    say(n ? "Ask me." : "I have nothing to tell you yet.", n ? n + " build" + (n > 1 ? "s" : "") + " on record" : "No builds on record");
+    setQs();
+    gl && gl.select(ORDER.indexOf(k));
+  }
+  function ask(q) {
+    var list = words[host] || [];
+    if (!list.length) return;
+    var href = function (b) { return root + host + "/#build-" + b.n; };
+    var label = function (b, what) { return "— " + H[host][0] + ", Build " + b.n + (b.title ? " · " + b.title : "") + (what ? " · " + what : ""); };
+    if (q === "new" || q === "0") {
+      if (q === "new" || !build) {
+        var others = list.length > 1 && build ? list.filter(function (b) { return b !== build; }) : list;
+        build = pick(others);
+      }
+      qEl.textContent = q === "new" ? "Another build. " + QS[0] : QS[0];
+      say(pick(build.paras[build.paras.length - 1]), label(build, "conclusion"), href(build));
+    } else if (q === "1") {
+      qEl.textContent = QS[1];
+      var all = [].concat.apply([], build.paras);
+      var cited = all.filter(function (s) { return /\(\s*[A-Z]?[a-z]*\s*[IVX\d]/.test(s) || /“[^”]{12,}”/.test(s); });
+      say(pick(cited.length ? cited : all), label(build, "evidence"), href(build));
+    } else {
+      qEl.textContent = QS[2];
+      say(build.paras[0][0], label(build, "cornerstone"), href(build));
+    }
+    setQs();
+  }
+  tags.forEach(function (t) { t.addEventListener("click", function () { choose(t.getAttribute("data-k")); }); });
+  qBtns.forEach(function (b) { b.addEventListener("click", function () { ask(b.getAttribute("data-q")); }); });
+
+  /* ---- the room (three.js, loaded only when someone goes below) ---- */
+  var gl = null, glP = null;
+  function face(PI, phi, theta) {
+    var x = -Math.cos(phi) * Math.sin(theta), y = Math.cos(theta), z = Math.sin(phi) * Math.sin(theta);
+    x *= 0.8; y *= 1.08; z *= 0.62;
+    if (y < 0) { var t = Math.pow(-y / 1.08, 1.6); x *= 1 - 0.42 * t; z *= 1 - 0.12 * t; }
+    var f = Math.max(z, 0), g = function (d, s) { return Math.exp(-(d * d) / (2 * s * s)); };
+    z += 0.06 * g(y - 0.2, 0.07) * f * 2.2;
+    [-0.3, 0.3].forEach(function (ex) { z -= 0.11 * g(Math.hypot(x - ex, (y - 0.1) * 1.3), 0.12) * f * 2; });
+    [-0.36, 0.36].forEach(function (cx) { z += 0.05 * g(Math.hypot(x - cx, y + 0.12), 0.12) * f * 2; });
+    z += 0.04 * g(y + 0.5 - 1.1 * x * x, 0.05) * g(x, 0.16) * f * 2;
+    return [x, y, z];
+  }
+  function hole(u, v) {
+    var e = function (cx, cy) { var a = (u - cx) / 0.058, b = (v - cy) / 0.024; return a * a + b * b < 1; };
+    var mv = 0.66 - 2.2 * (u - 0.5) * (u - 0.5);
+    return e(0.385, 0.465) || e(0.615, 0.465) || (Math.abs(u - 0.5) < 0.066 && Math.abs(v - mv) < 0.0075);
+  }
+  function buildRoom(THREE) {
+    var PI = Math.PI;
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    stageEl.appendChild(renderer.domElement);
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
+
+    // one wire face, shared by all six
+    var pos = [], NU = 16, NV = 30, A = [0.05 * PI, 0.95 * PI], B = [0.1 * PI, 0.93 * PI];
+    function seg(u0, v0, u1, v1) {
+      if (hole((u0 + u1) / 2 / PI, (v0 + v1) / 2 / PI)) return;
+      var p = face(PI, u0, v0), q = face(PI, u1, v1); pos.push(p[0], p[1], p[2], q[0], q[1], q[2]);
+    }
+    for (var j = 0; j <= NV; j++) for (var i = 0; i < NU * 3; i++) {
+      var th = B[0] + (B[1] - B[0]) * j / NV, s = (A[1] - A[0]) / (NU * 3);
+      seg(A[0] + s * i, th, A[0] + s * (i + 1), th);
+    }
+    for (var i2 = 0; i2 <= NU; i2++) for (var j2 = 0; j2 < NV * 3; j2++) {
+      var ph = A[0] + (A[1] - A[0]) * i2 / NU, t = (B[1] - B[0]) / (NV * 3);
+      seg(ph, B[0] + t * j2, ph, B[0] + t * (j2 + 1));
+    }
+    // bright outlines: two almond eyes and a soft smile, traced twice for weight
+    function loop(fn, n) { for (var k = 0; k < n; k++) { var a = fn(k / n), b = fn((k + 1) / n); var p = face(PI, a[0] * PI, a[1] * PI), q = face(PI, b[0] * PI, b[1] * PI); for (var w = 0; w < 2; w++) pos.push(p[0], p[1], p[2] + 0.004 * w, q[0], q[1], q[2] + 0.004 * w); } }
+    [0.385, 0.615].forEach(function (cx) {
+      loop(function (t) { var a = t * 2 * PI; return [cx + 0.058 * Math.cos(a), 0.465 + 0.024 * Math.sin(a) * (1 - 0.25 * Math.cos(a))]; }, 40);
+    });
+    loop(function (t) { var u = 0.434 + 0.132 * t; return [u, 0.66 - 2.2 * (u - 0.5) * (u - 0.5)]; }, 24);
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    var total = pos.length / 3;
+
+    var masks = ORDER.map(function (k, i) {
+      var g = new THREE.Group();
+      var mat = new THREE.LineBasicMaterial({ color: 0xcfdcf2, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+      var lines = new THREE.LineSegments(geo.clone(), mat);
+      lines.geometry.setDrawRange(0, 0);
+      var hit = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      hit.scale.set(0.95, 1.3, 1); hit.position.z = 0.3; hit.userData.i = i;
+      g.add(lines, hit);
+      scene.add(g);
+      return { g: g, mat: mat, lines: lines, hit: hit, born: 0.25 * i, turn: 0, lift: 0 };
+    });
+    var floor = new THREE.GridHelper(40, 60, 0x1b2a44, 0x111826);
+    floor.position.y = -2.2; floor.material.transparent = true; floor.material.opacity = 0.5;
+    scene.add(floor);
+
+    var sel = -1, hov = -1, layout = [], mobile = false;
+    function place() {
+      var w = stageEl.clientWidth, h = stageEl.clientHeight;
+      renderer.setSize(w, h, false);
+      renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px";
+      camera.aspect = w / h;
+      mobile = camera.aspect < 0.9;
+      camera.position.set(0, mobile ? 0.2 : 0.35, mobile ? 10.5 : 8);
+      camera.lookAt(0, mobile ? 1.1 : 0.15, 0);
+      camera.updateProjectionMatrix();
+      layout = ORDER.map(function (k, i) {
+        if (mobile) return { x: (i % 3 - 1) * 1.1, y: i < 3 ? 3.15 : 1.55, z: 0, s: 0.4, r: -((i % 3) - 1) * 0.25 };
+        var o = i - 2.5, visW = 2 * 8 * Math.tan(17.5 * Math.PI / 180) * camera.aspect;
+        var sp = Math.min(1.45, (visW * 0.9 - 1) / 5), k = sp / 1.45;
+        return { x: o * sp, y: 0.85, z: -Math.abs(o) * 0.45 * k, s: 0.62 * Math.max(0.75, k), r: -o * 0.16 };
+      });
+    }
+    new ResizeObserver(place).observe(stageEl); place();
+
+    var ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+    function at(e) {
+      var r = renderer.domElement.getBoundingClientRect();
+      ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ptr, camera);
+      var h = ray.intersectObjects(masks.map(function (m) { return m.hit; }))[0];
+      return h ? h.object.userData.i : -1;
+    }
+    renderer.domElement.addEventListener("pointermove", function (e) { hov = at(e); renderer.domElement.style.cursor = hov >= 0 ? "pointer" : "default"; });
+    renderer.domElement.addEventListener("click", function (e) { var i = at(e); if (i >= 0) choose(ORDER[i]); });
+
+    var clock = new THREE.Clock(), raf = 0, running = false, v = new THREE.Vector3();
+    function tick() {
+      raf = 0; if (!running) return;
+      var dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+      masks.forEach(function (m, i) {
+        var L = layout[i], on = sel === i, near = on || hov === i;
+        var drawn = reduce ? 1 : Math.max(0, Math.min(1, (t - m.born) / 1.6));
+        m.lines.geometry.setDrawRange(0, Math.floor(total * drawn / 2) * 2);
+        m.lift += ((on ? 1 : 0) - m.lift) * Math.min(1, dt * 5);
+        var target = sel < 0 ? (near ? 0.95 : 0.55) : on ? 1 : near ? 0.5 : 0.16;
+        m.mat.opacity += (target - m.mat.opacity) * Math.min(1, dt * 6);
+        var sway = reduce ? 0 : Math.sin(t * 0.7 + i * 1.3) * 0.05;
+        m.g.position.set(L.x, L.y + m.lift * 0.12 + (reduce ? 0 : Math.sin(t * 0.9 + i) * 0.03), L.z + m.lift * (mobile ? 0.3 : 0.9));
+        m.g.rotation.set(0, L.r * (1 - m.lift) + sway * (1 - m.lift), 0);
+        m.g.scale.setScalar(L.s * (1 + m.lift * 0.18));
+      });
+      renderer.render(scene, camera);
+      // labels under each mask
+      masks.forEach(function (m, i) {
+        v.set(0, -1.2, 0).applyMatrix4(m.g.matrixWorld).project(camera);
+        tags[i].style.transform = "translate(-50%, 0) translate(" + ((v.x + 1) / 2 * stageEl.clientWidth).toFixed(1) + "px," + ((1 - v.y) / 2 * stageEl.clientHeight).toFixed(1) + "px)";
+      });
+      raf = requestAnimationFrame(tick);
+    }
+    return {
+      start: function () { running = true; clock = new THREE.Clock(); masks.forEach(function (m) { m.lines.geometry.setDrawRange(0, 0); }); tagsEl.classList.add("is-gl"); if (!raf) raf = requestAnimationFrame(tick); },
+      stop: function () { running = false; },
+      select: function (i) { sel = i; }
+    };
   }
 
+  /* ---- going below, coming back ---- */
   var last = null;
   function open() {
-    if (!ov.hidden || document.querySelector(".boot")) return;
+    if (!room.hidden || document.querySelector(".boot")) return;
     last = document.activeElement;
-    document.body.classList.add("is-analysis");
-    ov.hidden = false;
-    requestAnimationFrame(function () { ov.classList.add("is-on"); });
-    var stage = +(document.body.getAttribute("data-stage") || 1);
-    if (me) {
-      var meta = {};
-      document.querySelectorAll(".member-meta div").forEach(function (d) {
-        var t = d.querySelector("dt"), v = d.querySelector("dd");
-        if (t && v) meta[t.textContent.trim()] = v.textContent.trim();
-      });
-      var bw = words(document);
-      title.textContent = "Host · " + HOSTS[me][0];
-      rows([["Mask part", HOSTS[me][1]], ["Team role", meta["Team role"] || "—"], ["Major", meta["Major"] || "—"],
-        ["Favorite host", meta["Favorite host"] || "—"], ["Builds recorded", bw[0] + " of 8"], ["Words", bw[1].toLocaleString()]]);
-      pool = sentences(document).map(function (x) { x.k = me; return x; });
-      reverie();
-    } else {
-      var seen = [];
-      try { seen = JSON.parse(localStorage.getItem("ford-path") || "[]"); } catch (e) {}
-      title.textContent = "Team Ford";
-      rows([["Location", "Depth " + ROMAN[stage - 1] + " of V · " + STAGES[stage - 1]], ["Hosts", "Six, one face"],
-        ["Builds recorded", "reading…"], ["Words", "reading…"], ["Your path", Math.max(seen.length, 1) + " of 5 depths walked"]]);
-      quote.textContent = "Listening…"; src.textContent = "";
-      park().then(function (docs) {
-        var b = 0, w = 0; pool = [];
-        docs.forEach(function (d) {
-          if (!d[1]) return;
-          var bw = words(d[1]); b += bw[0]; w += bw[1];
-          sentences(d[1]).forEach(function (x) { x.k = d[0]; pool.push(x); });
-        });
-        var dds = list.querySelectorAll("dd");
-        dds[2].textContent = b + " individual builds";
-        dds[3].textContent = w.toLocaleString();
-        if (!ov.hidden) reverie();
-      });
-    }
-    ov.querySelector(".an-resume").focus({ preventScroll: true });
+    document.body.classList.add("is-below");
+    room.hidden = false;
+    host = ""; build = null; conv.hidden = true; hint.hidden = false;
+    tags.forEach(function (t) { t.classList.remove("is-on"); });
+    setTimeout(function () { room.classList.add("is-on"); }, reduce ? 0 : 500);
+    load().then(function (w) { words = w; if (host) choose(host); });
+    if (!glP) glP = import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js")
+      .then(function (THREE) { var c = document.createElement("canvas"); if (!(c.getContext("webgl2") || c.getContext("webgl"))) throw 0; gl = buildRoom(THREE); return gl; })
+      .catch(function () { return null; });
+    glP.then(function (g) { if (g && !room.hidden) { g.select(-1); g.start(); } });
+    room.querySelector(".ir-back").focus({ preventScroll: true });
   }
   function close() {
-    if (ov.hidden) return;
+    if (room.hidden) return;
     clearInterval(typing);
-    ov.classList.remove("is-on");
-    document.body.classList.remove("is-analysis");
-    setTimeout(function () { ov.hidden = true; }, reduce ? 0 : 450);
+    room.classList.remove("is-on");
+    setTimeout(function () { room.hidden = true; gl && gl.stop(); document.body.classList.remove("is-below"); }, reduce ? 0 : 500);
     if (last && last.focus) last.focus({ preventScroll: true });
   }
   trig.addEventListener("click", open);
-  ov.querySelector(".an-resume").addEventListener("click", close);
-  ov.querySelector(".an-again").addEventListener("click", reverie);
-  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.classList.contains("an-grid")) close(); });
+  room.querySelector(".ir-back").addEventListener("click", close);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") return close();
     var t = e.target;
     if (e.metaKey || e.ctrlKey || e.altKey || (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)))) return;
-    if (e.key === "a" || e.key === "A") { ov.hidden ? open() : close(); }
+    if ((e.key === "a" || e.key === "A") && room.hidden) open();
   });
 })();

@@ -5099,3 +5099,52 @@ body.is-analysis { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .an-sweep { display: none; } }
 body.is-analysis .an, body.is-analysis .an *, body.is-analysis .an *::before, body.is-analysis .an *::after { animation-play-state: running !important; }
 .an-actions .an-resume:focus-visible, .an-actions .an-resume:focus { background: var(--bone); color: var(--ink); border-color: var(--bone); outline: 1px solid var(--amber); outline-offset: 3px; }
+
+/* ---------- Below the park: the interrogation room ---------- */
+body.is-below { overflow: hidden; }
+body > header, body > main, body > footer { transition: transform .7s cubic-bezier(.6,0,.3,1), filter .7s, opacity .6s; }
+body.is-below > header, body.is-below > main, body.is-below > footer { transform: scale(.94) translateY(2%); filter: blur(6px); opacity: 0; }
+body.is-below .an-trigger { opacity: 0; pointer-events: none; }
+.ir { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(120% 80% at 50% 30%, #0b1322 0%, #03050a 60%, #010203 100%); opacity: 0; transition: opacity .7s ease; color: var(--bone); }
+.ir.is-on { opacity: 1; }
+.ir-stage { position: absolute; inset: 0; }
+.ir-stage canvas { display: block; }
+.ir-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 1rem; padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem); pointer-events: none; }
+.ir-k { margin: 0; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .32em; text-transform: uppercase; color: var(--amber); }
+.ir-title { margin: .25rem 0 0; font: italic 500 clamp(1.2rem, 2.6vw, 1.7rem) "Cormorant Garamond", serif; color: var(--bone); }
+.ir-top > :nth-child(2) { margin-right: auto; }
+.ir-top p.ir-k { position: absolute; }
+.ir-top p.ir-title { margin-top: 1.4rem; }
+.ir-back { pointer-events: auto; margin-left: auto; padding: .65rem 1.1rem; border: 1px solid rgba(207,220,242,.35); background: rgba(3,5,10,.6); color: var(--bone); font: 600 .76rem "Cormorant SC", serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+.ir-back:hover, .ir-back:focus-visible { border-color: var(--bone); background: rgba(207,220,242,.08); }
+.ir-tags { position: absolute; inset: 0; pointer-events: none; }
+.ir-tags button { pointer-events: auto; position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: .1rem; padding: .3rem .6rem; border: 0; background: none; color: var(--ash); cursor: pointer; opacity: 0; transition: opacity .6s, color .3s; transition-delay: calc(.6s + var(--i) * .2s); white-space: nowrap; }
+.ir.is-on .ir-tags button { opacity: 1; }
+.ir-tags b { font: 500 1.15rem "Cormorant Garamond", serif; color: inherit; }
+.ir-tags small { font-size: .78rem; font-style: italic; }
+.ir-tags button:hover, .ir-tags button:focus-visible, .ir-tags button.is-on { color: var(--bone); }
+.ir-tags button.is-on b { text-shadow: 0 0 18px rgba(207,220,242,.8); }
+.ir-tags:not(.is-gl) { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1.5rem; padding: 6rem 1rem 50vh; }
+.ir-tags:not(.is-gl) button { position: static; transform: none !important; }
+.ir-talk { position: absolute; left: 50%; bottom: clamp(1rem, 4vh, 2.5rem); transform: translateX(-50%); width: min(44rem, calc(100vw - 2rem)); padding: 1.1rem 1.4rem 1.2rem; background: rgba(3,5,10,.78); border: 1px solid rgba(207,220,242,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .6s ease 1.4s; }
+.ir.is-on .ir-talk { opacity: 1; }
+.ir-hint { margin: 0; text-align: center; font: italic 500 1.1rem "Cormorant Garamond", serif; color: var(--ash); }
+.ir-who { margin: 0; display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; }
+.ir-who b { font: 500 1.5rem "Cormorant Garamond", serif; }
+.ir-who span { font: 600 .74rem "Cormorant SC", serif; letter-spacing: .18em; text-transform: uppercase; color: var(--taupe); }
+.ir-q { margin: .6rem 0 0; min-height: 1.2em; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.ir-a { margin: .35rem 0 .3rem; min-height: 3em; font: italic 500 clamp(1.05rem, 2vw, 1.25rem)/1.45 "Cormorant Garamond", serif; color: var(--bone); }
+.ir-src { display: block; min-height: 1.3em; font-size: .88rem; color: var(--ash); }
+.ir-qs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.ir-qs button { padding: .55rem .9rem; border: 1px solid var(--line); background: transparent; color: var(--bone); font: 500 1rem "Cormorant Garamond", serif; cursor: pointer; transition: border-color .25s, background .25s, opacity .25s; }
+.ir-qs button:hover:not(:disabled), .ir-qs button:focus-visible { border-color: var(--bone); background: rgba(207,220,242,.06); }
+.ir-qs button:disabled { opacity: .3; cursor: default; }
+.ir-qs button[hidden] { display: none; }
+@media (max-width: 760px) {
+  .ir-talk { padding: .9rem 1rem 1rem; max-height: 48vh; overflow: auto; }
+  .ir-tags b { font-size: 1rem; }
+  .ir-tags small { display: none; }
+  .ir-qs button { font-size: .95rem; padding: .5rem .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { body > header, body > main, body > footer, .ir, .ir-talk, .ir-tags button { transition: none; } }
+.ir-qs[hidden] { display: none; }
