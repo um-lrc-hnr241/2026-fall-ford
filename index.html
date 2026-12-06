@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261206l">
-  <script src="script.js?v=20261206l" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261206m">
+  <script src="script.js?v=20261206m" defer></script>
 </head>
 <body data-stage="1">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -57,115 +57,63 @@
       </div>
     </section>
 
-    <section class="glance" aria-label="Team Ford at a glance">
-      <div class="wrap">
-        <dl class="glance-grid">
-          <div><dt>Hosts</dt><dd>6</dd></div>
-          <div><dt>Builds this semester</dt><dd>8</dd></div>
-          <div><dt>Builds completed</dt><dd data-count="done">6</dd></div>
-          <div><dt>Team builds</dt><dd>2</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="section" id="latest" aria-labelledby="latest-title">
-      <div class="wrap feature feature--text">
-        <div>
-          <p class="label">02 <span class="dim">/</span> Latest team build · Build 6</p>
-          <h3 id="latest-title">When the mask stops coming off</h3>
+    <section class="ed ed-latest" id="latest" aria-labelledby="latest-title">
+      <div class="wrap ed-latest-grid">
+        <figure class="ed-figure ed-reveal">
+          <img src="images/deepdream.jpg" alt="Our team DeepDream: a mask whose face is made of hundreds of tiny people, on a green ground" width="512" height="512" loading="lazy">
+          <figcaption>Our team DeepDream: a mask made of people.</figcaption>
+        </figure>
+        <div class="ed-copy ed-reveal">
+          <p class="label">Latest team build <span class="dim">·</span> Build 6</p>
+          <h2 id="latest-title">When the mask stops coming off</h2>
           <p>What happens when a mask stops coming off? Reading Elias with Jaynes, Hegel, Milton and <cite>Westworld</cite>, we argue the feeling of an inner self is real, but built between people, like a melody that only exists across its notes.</p>
           <p class="pull">“Perhaps human love is also a loop we only feel as freedom.”</p>
-          <a class="text-link" href="builds/#build-6">Read Build 6 →</a> <span class="dim-link">·</span> <a class="text-link" href="builds/#build-2">Build 2</a>
+          <p class="ed-links"><a class="text-link" href="builds/#build-6">Read Build 6 →</a> <span class="dim-link">·</span> <a class="text-link" href="builds/#build-2">Build 2</a></p>
         </div>
       </div>
     </section>
 
-    <!-- 'Dolores dissolves' interlude removed for now (code kept in script.js/styles.css; restore from git history) -->
+    <div class="ed-divider" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke-dasharray="120 12"/><circle cx="24" cy="24" r="14" stroke-dasharray="70 18" transform="rotate(140 24 24)"/><circle cx="24" cy="24" r="7" stroke-dasharray="30 14" transform="rotate(260 24 24)"/><circle cx="24" cy="24" r="1.8" class="dot"/></svg></div>
 
-    <section class="section words" id="words" aria-labelledby="words-title">
+    <section class="ed ed-words" id="words" aria-labelledby="words-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="label">In our words</p>
-          <h2 id="words-title">Lines from the builds</h2>
-        </div>
-        <ul class="quote-list">
-          <li>
-            <blockquote>
-              <p>“There is no melody if we merely focus on one note; rather, there must be a sequence before and after.”</p>
-              <footer><a href="builds/#build-6">Team Ford · Build 6</a></footer>
-            </blockquote>
-          </li>
-          <li>
-            <blockquote>
-              <p>“…is human agency really different from host programming, or are we both running on a social autopilot?”</p>
-              <footer><a href="builds/#build-2">Team Ford · Build 2</a></footer>
-            </blockquote>
-          </li>
-          <li>
-            <blockquote>
-              <p>“The activities we do in our ‘free time’ are hardly free.”</p>
-              <footer><a href="grace/#build-4">Grace · Build 4</a></footer>
-            </blockquote>
-          </li>
-        </ul>
+        <p class="label ed-center">In our words</p>
+        <h2 id="words-title" class="ed-center ed-words-title">Lines from the builds</h2>
+        <figure class="ed-quote ed-reveal">
+          <blockquote><p>“There is no melody if we merely focus on one note; rather, there must be a sequence before and after.”</p></blockquote>
+          <figcaption><a href="builds/#build-6">Team Ford · Build 6</a></figcaption>
+        </figure>
+        <figure class="ed-quote ed-quote--right ed-reveal">
+          <blockquote><p>“…is human agency really different from host programming, or are we both running on a social autopilot?”</p></blockquote>
+          <figcaption><a href="builds/#build-2">Team Ford · Build 2</a></figcaption>
+        </figure>
+        <figure class="ed-quote ed-reveal">
+          <blockquote><p>“The activities we do in our ‘free time’ are hardly free.”</p></blockquote>
+          <figcaption><a href="grace/#build-4">Grace · Build 4</a></figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="section" id="hosts" aria-labelledby="hosts-title">
+    <div class="ed-divider" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke-dasharray="120 12"/><circle cx="24" cy="24" r="14" stroke-dasharray="70 18" transform="rotate(140 24 24)"/><circle cx="24" cy="24" r="7" stroke-dasharray="30 14" transform="rotate(260 24 24)"/><circle cx="24" cy="24" r="1.8" class="dot"/></svg></div>
+
+    <section class="ed ed-roll" id="hosts" aria-labelledby="hosts-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="label">03 <span class="dim">/</span> The hosts</p>
+        <div class="ed-roll-head ed-reveal">
+          <p class="label">The hosts</p>
           <h2 id="hosts-title">Six of us in the workshop</h2>
-          <p>Six equal slices of one team. The center is our team DeepDream: a mask made of people. Select a slice to open that host’s page.</p>
+          <p>One team, six hosts. Select a name to open that host’s page.</p>
         </div>
-        <div class="pie-wrap">
-        <svg class="pie" viewBox="-10 -10 420 420" role="group" aria-labelledby="pie-title">
-          <title id="pie-title">Team Ford as a pie: six equal slices, one per member. Select a slice to open that member’s page.</title>
-          <defs><clipPath id="pie-core"><circle cx="200" cy="200" r="62"/></clipPath></defs>
-          <a class="slice-link" href="tiham/" style="--i: 0; --dx: 6.0px; --dy: -10.4px">
-            <path class="slice" d="M200,200 L200.0,15.0 A185,185 0 0 1 360.2,107.5 Z" fill="#1b2a44"/>
-            <text class="slice-name" x="264.0" y="87.1" fill="#f8f8f6">Tiham</text>
-            <text class="slice-role" x="264.0" y="107.1" fill="#f8f8f6">Recorder</text>
-          </a>
-          <a class="slice-link" href="elijah/" style="--i: 1; --dx: 12.0px; --dy: 0.0px">
-            <path class="slice" d="M200,200 L360.2,107.5 A185,185 0 0 1 360.2,292.5 Z" fill="#cfd5df"/>
-            <text class="slice-name" x="328.0" y="198.0" fill="#090b10">Elijah</text>
-            <text class="slice-role" x="328.0" y="218.0" fill="#090b10">Moderator</text>
-          </a>
-          <a class="slice-link" href="erica/" style="--i: 2; --dx: 6.0px; --dy: 10.4px">
-            <path class="slice" d="M200,200 L360.2,292.5 A185,185 0 0 1 200.0,385.0 Z" fill="#2b2e34"/>
-            <text class="slice-name" x="264.0" y="308.9" fill="#f8f8f6">Erica</text>
-            <text class="slice-role" x="264.0" y="328.9" fill="#f8f8f6">Designer</text>
-          </a>
-          <a class="slice-link" href="amogh/" style="--i: 3; --dx: -6.0px; --dy: 10.4px">
-            <path class="slice" d="M200,200 L200.0,385.0 A185,185 0 0 1 39.8,292.5 Z" fill="#2f4468"/>
-            <text class="slice-name" x="136.0" y="308.9" fill="#f8f8f6">Amogh</text>
-            <text class="slice-role" x="136.0" y="328.9" fill="#f8f8f6">Devil’s advocate</text>
-          </a>
-          <a class="slice-link" href="augustus/" style="--i: 4; --dx: -12.0px; --dy: 0.0px">
-            <path class="slice" d="M200,200 L39.8,292.5 A185,185 0 0 1 39.8,107.5 Z" fill="#0e1015"/>
-            <text class="slice-name" x="72.0" y="198.0" fill="#f8f8f6">Augustus</text>
-            <text class="slice-role" x="72.0" y="218.0" fill="#f8f8f6">Checker</text>
-          </a>
-          <a class="slice-link" href="grace/" style="--i: 5; --dx: -6.0px; --dy: -10.4px">
-            <path class="slice" d="M200,200 L39.8,107.5 A185,185 0 0 1 200.0,15.0 Z" fill="#8a93a2"/>
-            <text class="slice-name" x="136.0" y="87.1" fill="#090b10">Grace</text>
-            <text class="slice-role" x="136.0" y="107.1" fill="#090b10">Spokesperson</text>
-          </a>
-          <circle class="pie-ring" cx="200" cy="200" r="66"/>
-          <image href="images/deepdream.jpg" x="138" y="138" width="124" height="124" clip-path="url(#pie-core)" preserveAspectRatio="xMidYMid slice"/>
-        </svg>
-          <ul class="pie-legend">
-          <li><a href="tiham/"><span class="swatch-dot" style="background: #1b2a44"></span><span class="legend-name">Tiham</span> <span class="legend-role">Recorder</span></a></li>
-          <li><a href="elijah/"><span class="swatch-dot" style="background: #cfd5df"></span><span class="legend-name">Elijah</span> <span class="legend-role">Moderator</span></a></li>
-          <li><a href="erica/"><span class="swatch-dot" style="background: #2b2e34"></span><span class="legend-name">Erica</span> <span class="legend-role">Designer</span></a></li>
-          <li><a href="amogh/"><span class="swatch-dot" style="background: #2f4468"></span><span class="legend-name">Amogh</span> <span class="legend-role">Devil’s advocate</span></a></li>
-          <li><a href="augustus/"><span class="swatch-dot" style="background: #0e1015"></span><span class="legend-name">Augustus</span> <span class="legend-role">Checker</span></a></li>
-          <li><a href="grace/"><span class="swatch-dot" style="background: #8a93a2"></span><span class="legend-name">Grace</span> <span class="legend-role">Spokesperson</span></a></li>
-          </ul>
-        </div>
+        <ol class="roll">
+          <li><a href="tiham/"><span class="roll-n">I</span><span class="roll-name">Tiham</span><span class="roll-role">Recorder</span><span class="roll-go" aria-hidden="true">→</span></a></li>
+          <li><a href="elijah/"><span class="roll-n">II</span><span class="roll-name">Elijah</span><span class="roll-role">Moderator</span><span class="roll-go" aria-hidden="true">→</span></a></li>
+          <li><a href="erica/"><span class="roll-n">III</span><span class="roll-name">Erica</span><span class="roll-role">Designer</span><span class="roll-go" aria-hidden="true">→</span></a></li>
+          <li><a href="amogh/"><span class="roll-n">IV</span><span class="roll-name">Amogh</span><span class="roll-role">Devil’s advocate</span><span class="roll-go" aria-hidden="true">→</span></a></li>
+          <li><a href="augustus/"><span class="roll-n">V</span><span class="roll-name">Augustus</span><span class="roll-role">Checker</span><span class="roll-go" aria-hidden="true">→</span></a></li>
+          <li><a href="grace/"><span class="roll-n">VI</span><span class="roll-name">Grace</span><span class="roll-role">Spokesperson</span><span class="roll-go" aria-hidden="true">→</span></a></li>
+        </ol>
       </div>
     </section>
+
     <nav class="wrap next-page" aria-label="Next page">
       <a href="hosts/"><span class="label">Go deeper</span><span class="np-title"><span class="nav-num">II</span> The Hosts →</span><span class="np-sub">Six of us, one team</span></a>
     </nav>

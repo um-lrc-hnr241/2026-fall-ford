@@ -636,7 +636,7 @@ var FordMaze = (function () {
   })();
 
   // ---- pie slices sweep in, and sections rise in, as they scroll into view
-  var reveals = Array.prototype.slice.call(document.querySelectorAll(".section-head, .feature, .host-stage, .pie-legend, .page-head .wrap, .narrative-head, .host-card, .journal-shelf, .bibliography li, .entry"));
+  var reveals = Array.prototype.slice.call(document.querySelectorAll(".section-head, .feature, .host-stage, .pie-legend, .page-head .wrap, .narrative-head, .host-card, .journal-shelf, .bibliography li, .entry, .ed-reveal, .roll li"));
   var pie = document.querySelector(".pie");
   if ("IntersectionObserver" in window) {
     reveals.forEach(function (el) { el.classList.add("reveal"); });

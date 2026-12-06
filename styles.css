@@ -4818,3 +4818,90 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
 }
+
+/* ===== Home, editorial (Dec 6) ===== */
+.ed { padding-block: clamp(5rem, 12vw, 10rem); }
+.ed-center { text-align: center; }
+.ed-divider { display: grid; place-items: center; padding-block: .5rem; }
+.ed-divider svg { width: 46px; height: 46px; fill: none; stroke: rgb(220 228 242 / 42%); stroke-width: 1.1; stroke-linecap: round; }
+.ed-divider .dot { fill: var(--bone); stroke: none; filter: drop-shadow(0 0 5px rgb(220 230 255 / 90%)); }
+.ed-divider::before, .ed-divider::after { content: ""; }
+
+/* latest build: image and words side by side */
+.ed-latest-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+.ed-figure { margin: 0; position: relative; }
+.ed-figure img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  filter: saturate(.72) contrast(1.05) brightness(.92);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 85%), 0 0 0 1px rgb(220 228 242 / 14%);
+}
+.ed-figure::after {
+  content: ""; position: absolute; inset: 0 0 auto; aspect-ratio: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(5 8 14 / 55%));
+}
+.ed-figure figcaption { margin-top: 1rem; font-family: var(--font-display); font-style: italic; color: var(--ash); font-size: 1.05rem; }
+.ed-copy h2 { font-size: clamp(2.4rem, 4.6vw, 4rem); line-height: 1.02; margin: .35em 0 .5em; }
+.ed-copy > p:not(.label):not(.pull):not(.ed-links) { font-size: 1.12rem; line-height: 1.75; color: rgb(228 232 240 / 86%); max-width: 34rem; }
+.ed-copy .pull { font-family: var(--font-display); font-style: italic; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.3; margin: 1.6rem 0; padding-left: 1.2rem; border-left: 1px solid rgb(220 228 242 / 40%); color: var(--bone); }
+.ed-links { margin-top: 1.8rem; }
+
+/* each line from the builds gets the room it deserves */
+.ed-words-title { font-size: clamp(2rem, 4vw, 3rem); margin: .3em 0 clamp(3rem, 8vw, 6rem); }
+.ed-quote { margin: 0 auto clamp(5rem, 12vw, 9rem); max-width: 58rem; position: relative; padding-top: 3.2rem; }
+.ed-quote:last-child { margin-bottom: 0; }
+.ed-quote::before {
+  content: "“"; position: absolute; top: -2.4rem; left: -.6rem; font-family: var(--font-display); font-size: 10rem; line-height: 1;
+  color: rgb(220 228 242 / 13%); pointer-events: none;
+}
+.ed-quote blockquote { margin: 0; }
+.ed-quote blockquote p {
+  margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 4.4vw, 3.6rem); line-height: 1.16;
+  color: var(--bone); text-wrap: balance;
+}
+.ed-quote figcaption { margin-top: 1.4rem; font-family: var(--font-label); letter-spacing: .2em; font-size: .85rem; }
+.ed-quote figcaption::before { content: ""; display: inline-block; width: 2.5rem; height: 1px; background: rgb(220 228 242 / 45%); vertical-align: middle; margin-right: 1rem; }
+.ed-quote figcaption a { color: var(--ash); text-decoration: none; }
+.ed-quote figcaption a:hover, .ed-quote figcaption a:focus-visible { color: var(--bone); }
+.ed-quote--right { text-align: right; }
+.ed-quote--right::before { left: auto; right: -.6rem; }
+@media (min-width: 900px) { .ed-quote { margin-left: 4vw; } .ed-quote--right { margin-left: auto; margin-right: 4vw; } }
+
+/* the six hosts as a roll call */
+.ed-roll-head { max-width: 40rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.ed-roll-head h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); margin: .3em 0 .4em; }
+.ed-roll-head p:not(.label) { color: var(--ash); }
+.roll { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(220 228 242 / 16%); counter-reset: none; }
+.roll li { border-bottom: 1px solid rgb(220 228 242 / 16%); }
+.roll a {
+  display: grid; grid-template-columns: 3.2rem 1fr auto 2rem; align-items: baseline; gap: 1rem;
+  padding: clamp(.9rem, 2vw, 1.4rem) .25rem; text-decoration: none; color: var(--bone);
+  transition: background .4s ease, padding .4s cubic-bezier(.2,.7,.2,1);
+}
+.roll-n { font-family: var(--font-display); color: rgb(220 228 242 / 40%); font-size: 1.1rem; }
+.roll-name { font-family: var(--font-display); font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: 1; transition: color .3s ease, text-shadow .3s ease; }
+.roll-role { font-family: var(--font-label); letter-spacing: .2em; font-size: .85rem; color: var(--ash); text-transform: uppercase; }
+.roll-go { font-family: var(--font-display); font-size: 1.6rem; opacity: 0; translate: -.6rem 0; transition: opacity .3s ease, translate .3s ease; justify-self: end; }
+.roll a:hover, .roll a:focus-visible { background: linear-gradient(90deg, rgb(160 185 230 / 8%), transparent 70%); padding-left: 1rem; }
+.roll a:hover .roll-name, .roll a:focus-visible .roll-name { text-shadow: 0 0 28px rgb(190 210 250 / 45%); }
+.roll a:hover .roll-go, .roll a:focus-visible .roll-go { opacity: 1; translate: 0 0; }
+@media (max-width: 760px) {
+  .ed-latest-grid { grid-template-columns: 1fr; }
+  .ed-figure { max-width: 24rem; }
+  .roll a { grid-template-columns: 2.2rem 1fr; row-gap: .2rem; }
+  .roll-role { grid-column: 2; }
+  .roll-go { display: none; }
+  .ed-quote::before { font-size: 7rem; top: -1.6rem; }
+}
+
+/* hero: let Dolores breathe; darkness only where the words sit */
+@media (min-width: 761px) {
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgb(7 9 14 / 88%) 0%, rgb(7 9 14 / 62%) 30%, rgb(7 9 14 / 8%) 55%, transparent 70%),
+      linear-gradient(0deg, var(--ink) 0%, rgb(9 11 16 / 0%) 24%),
+      linear-gradient(180deg, rgb(9 11 16 / 50%) 0%, transparent 16%);
+  }
+}
+
+/* labels: brighter, so the small capitals read as type, not as dust */
+.label { color: rgb(196 204 218 / 88%); }
