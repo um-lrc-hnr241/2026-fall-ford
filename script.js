@@ -915,7 +915,7 @@ var FordMaze = (function () {
     });
 
     // Sound never starts by itself: a saved "on" only changes the label.
-    if (pref()) label.textContent = "Score (tap to play)";
+    if (pref()) label.textContent = "Score";
   })();
 
   // =====================================================================
