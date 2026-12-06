@@ -1547,14 +1547,15 @@ var FordMaze = (function () {
     rings += '<circle class="' + cls + '" cx="28" cy="28" r="' + r + '" stroke-dasharray="' + (c - gap) + " " + gap + '" transform="rotate(' + (i * 77) + ' 28 28)"/>';
   }
   rings += '<circle class="core' + (seen.indexOf(5) >= 0 ? " is-visited" : "") + '" cx="28" cy="28" r="2.6"/>';
-  var a = document.createElement("a");
-  a.className = "maze-depth";
-  a.href = centreLink.getAttribute("href");
+  // the maze symbol now lives inside The Centre link itself
   var label = stage === 5 ? "at the centre" : stage ? "depth " + roman[stage] + " of V" : "off the path";
-  a.setAttribute("aria-label", "Path through the maze: " + label + ". " + seen.length + " of 5 stages visited. Go to the centre.");
-  a.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true">' + rings + '</svg><span class="depth-text">' + label + "</span>";
-  var nav = wrap.querySelector(".site-nav");
-  wrap.insertBefore(a, nav);
+  var ring = document.createElement("span");
+  ring.className = "nav-ring";
+  ring.setAttribute("aria-hidden", "true");
+  ring.innerHTML = '<svg viewBox="0 0 56 56">' + rings + "</svg>";
+  centreLink.insertBefore(ring, centreLink.firstChild);
+  centreLink.classList.add("has-ring");
+  centreLink.title = "You are " + label + " · " + seen.length + " of 5 stages walked";
 })();
 
 /* ===== Erica's mask: link the legend and the mask parts (Dec 6) ===== */
@@ -1847,12 +1848,21 @@ var FordMaze = (function () {
   };
   var QS = ["What do you believe?", "Where did that come from?", "What were you reading?"];
 
+  // Below the park sits at the end of the main menu, with its diamond
   var trig = document.createElement("button");
   trig.type = "button";
-  trig.className = "an-trigger";
-  trig.setAttribute("aria-label", "Go below the park");
   trig.title = "Below the park (A)";
-  trig.innerHTML = '<span class="an-dia" aria-hidden="true"></span><span class="an-label" aria-hidden="true">Below the park<kbd>A</kbd></span>';
+  var navList = document.querySelector(".site-nav ul");
+  if (navList) {
+    trig.className = "nav-below";
+    trig.innerHTML = '<span class="an-dia" aria-hidden="true"></span><span class="nav-below-text">Below the park</span>';
+    var li = document.createElement("li"); li.className = "nav-below-li"; li.appendChild(trig); navList.appendChild(li);
+
+  } else {
+    trig.className = "an-trigger";
+    trig.setAttribute("aria-label", "Go below the park");
+    trig.innerHTML = '<span class="an-dia" aria-hidden="true"></span><span class="an-label" aria-hidden="true">Below the park<kbd>A</kbd></span>';
+  }
   // once per visit, a whisper that something is down there
   try {
     if (!sessionStorage.getItem("ford-below-hint")) setTimeout(function () {
@@ -1862,7 +1872,7 @@ var FordMaze = (function () {
       setTimeout(function () { trig.classList.remove("is-whisper"); }, 5200);
     }, 14000);
   } catch (e) {}
-  document.body.appendChild(trig);
+  if (!navList) document.body.appendChild(trig);
 
   var room = document.createElement("div");
   room.className = "ir";

@@ -5184,3 +5184,34 @@ body.is-below .an-trigger { opacity: 0; pointer-events: none; }
 .ir-hint { color: var(--bone); font-size: 1.2rem; }
 .ir-qs button { font-size: 1.08rem; }
 .ir-talk { background: rgba(3,5,10,.9); }
+
+/* header: the maze symbol joins The Centre; Below the park ends the menu */
+.maze-depth { display: none !important; }
+.site-nav a.has-ring { display: inline-flex; align-items: center; gap: .45rem; }
+.nav-ring svg { width: 20px; height: 20px; display: block; }
+.nav-ring .ring { fill: none; stroke: var(--line); stroke-width: 2.4; stroke-linecap: round; }
+.nav-ring .ring.is-visited { stroke: rgb(248 248 246 / 55%); }
+.nav-ring .ring.is-here { stroke: var(--bone); }
+.nav-ring .core { fill: var(--line); }
+.nav-ring .core.is-visited { fill: var(--bone); }
+.site-nav a.has-ring:hover .nav-ring .ring { stroke: var(--bone); }
+.nav-below { display: inline-flex; align-items: center; gap: .5rem; padding: 0; border: 0; background: none; color: var(--bone); cursor: pointer; white-space: nowrap; }
+.nav-below .an-dia { width: .5rem; height: .5rem; border: 1px solid var(--bone); transform: rotate(45deg); transition: transform .5s, background .3s, box-shadow .3s; }
+.nav-below:hover .an-dia, .nav-below:focus-visible .an-dia { transform: rotate(225deg); background: var(--bone); box-shadow: 0 0 10px rgba(207,220,242,.8); }
+.nav-below:hover .nav-below-text { text-shadow: 0 0 14px rgba(207,220,242,.6); }
+.nav-below.is-whisper .an-dia { background: var(--bone); box-shadow: 0 0 12px rgba(207,220,242,.9); animation: anDia 1.4s ease-in-out infinite; }
+.nav-below.is-whisper .nav-below-text { text-shadow: 0 0 16px rgba(207,220,242,.8); }
+.site-nav a.has-ring .nav-num { display: none; }
+@media (min-width: 901px) { .site-nav ul { column-gap: clamp(.8rem, 1.55vw, 1.7rem); } .nav-below-li { margin-left: .4rem; } }
+.site-nav .nav-below { font-family: "Cormorant SC", "Times New Roman", serif; font-size: 1.08rem; font-weight: 500; letter-spacing: .14em; text-transform: lowercase; line-height: inherit; }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .site-nav ul { column-gap: .75rem; }
+  .site-nav a, .site-nav .nav-below { font-size: .98rem; letter-spacing: .1em; }
+  .nav-below-li { margin-left: .1rem; }
+}
+@media (min-width: 1181px) { .site-nav ul { column-gap: 1.2rem; } }
+@media (max-width: 900px) { .site-nav .nav-below { font-size: 1.2rem; padding: .85rem 0; } .nav-below .an-dia { width: .55rem; height: .55rem; } }
+@media (min-width: 901px) { .site-header .score-toggle { margin-left: 1.1rem; } }
+@media (min-width: 1181px) { .site-nav ul { column-gap: 1.05rem; } }
+@media (min-width: 901px) and (max-width: 1180px) { .site-nav ul { column-gap: .6rem; } }
+@media (min-width: 1181px) { .site-header .score-toggle { margin-left: .7rem; } }
