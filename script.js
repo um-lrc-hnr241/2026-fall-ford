@@ -1829,3 +1829,166 @@ var FordMaze = (function () {
   var nextNav = document.querySelector("main .next-page");
   if (nextNav) nextNav.parentNode.insertBefore(ring, nextNav); else document.querySelector("main").appendChild(ring);
 })();
+
+/* ---------- Analysis mode: freeze the park and read a host back to the visitor.
+   A small diamond (or the A key) stops all motion, greys the page and opens a
+   diagnostic panel. Reveries are sentences quoted word for word from the builds. ---------- */
+(function analysisMode() {
+  var header = document.querySelector(".site-header");
+  var mark = document.querySelector(".wordmark");
+  if (!header || !mark) return;
+  var root = new URL(".", mark.href).href;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var HOSTS = {
+    tiham: ["Tiham", "The brain"], erica: ["Erica", "The eyes"], elijah: ["Elijah", "The ears"],
+    amogh: ["Amogh", "The imp at the ear"], augustus: ["Augustus", "The nose"], grace: ["Grace", "The mouth"]
+  };
+  var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+  var STAGES = ["Reflection", "The Hosts", "The Builds", "Memories", "The Centre"];
+  var m = location.pathname.match(/\/(tiham|erica|elijah|amogh|augustus|grace)\//);
+  var me = m ? m[1] : "";
+
+  var trig = document.createElement("button");
+  trig.type = "button";
+  trig.className = "an-trigger";
+  trig.setAttribute("aria-label", "Analysis mode");
+  trig.title = "Analysis mode (A)";
+  trig.innerHTML = '<span aria-hidden="true"></span>';
+  document.body.appendChild(trig);
+
+  var ov = document.createElement("div");
+  ov.className = "an";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", "Analysis mode");
+  ov.hidden = true;
+  ov.innerHTML =
+    '<div class="an-grid" aria-hidden="true"></div><div class="an-sweep" aria-hidden="true"></div>' +
+    '<p class="an-freeze" aria-hidden="true">All motion stopped</p>' +
+    '<aside class="an-panel">' +
+    '<p class="an-k">Analysis</p><h2 class="an-title"></h2>' +
+    '<dl class="an-list"></dl>' +
+    '<figure class="an-rev"><figcaption>Reverie</figcaption><blockquote></blockquote><a class="an-src"></a></figure>' +
+    '<div class="an-actions"><button type="button" class="an-again">Another reverie</button><button type="button" class="an-resume">Resume</button></div>' +
+    "</aside>";
+  document.body.appendChild(ov);
+  var title = ov.querySelector(".an-title"), list = ov.querySelector(".an-list");
+  var quote = ov.querySelector(".an-rev blockquote"), src = ov.querySelector(".an-src");
+
+  function sentences(doc) {
+    var out = [];
+    for (var n = 1; n <= 8; n++) {
+      var pr = doc.querySelector("#build-" + n + " .essay .prose");
+      if (!pr) continue;
+      pr.querySelectorAll("p").forEach(function (p) {
+        if (p.closest(".passage")) return;
+        (p.textContent.match(/[^.!?]+[.!?]+[”’"]?/g) || []).forEach(function (s) {
+          s = s.trim();
+          if (s.length > 70 && s.length < 230 && /^[A-Z“]/.test(s)) out.push({ s: s, n: n });
+        });
+      });
+    }
+    return out;
+  }
+  function words(doc) {
+    var w = 0, b = 0;
+    for (var n = 1; n <= 8; n++) {
+      var pr = doc.querySelector("#build-" + n + " .essay .prose");
+      if (pr) { b++; w += (pr.textContent.match(/\S+/g) || []).length; }
+    }
+    return [b, w];
+  }
+
+  var pool = [], cache = null;
+  function park() {
+    if (cache) return cache;
+    cache = Promise.all(Object.keys(HOSTS).map(function (k) {
+      if (k === me) return Promise.resolve([k, document]);
+      return fetch(root + k + "/").then(function (r) { return r.text(); })
+        .then(function (t) { return [k, new DOMParser().parseFromString(t, "text/html")]; })
+        .catch(function () { return [k, null]; });
+    }));
+    return cache;
+  }
+
+  var typing = 0;
+  function reverie() {
+    clearInterval(typing);
+    if (!pool.length) { quote.textContent = "No reveries recorded yet."; src.textContent = ""; src.removeAttribute("href"); return; }
+    var r = pool[Math.floor(Math.random() * pool.length)];
+    src.textContent = "— " + HOSTS[r.k][0] + ", Build " + r.n;
+    src.href = root + r.k + "/#build-" + r.n;
+    if (reduce) { quote.textContent = r.s; return; }
+    var i = 0; quote.textContent = "";
+    typing = setInterval(function () {
+      i += 2; quote.textContent = r.s.slice(0, i);
+      if (i >= r.s.length) clearInterval(typing);
+    }, 22);
+  }
+  function rows(pairs) {
+    list.innerHTML = pairs.map(function (p, i) {
+      return '<div style="--i:' + i + '"><dt>' + p[0] + "</dt><dd>" + p[1] + "</dd></div>";
+    }).join("");
+  }
+
+  var last = null;
+  function open() {
+    if (!ov.hidden || document.querySelector(".boot")) return;
+    last = document.activeElement;
+    document.body.classList.add("is-analysis");
+    ov.hidden = false;
+    requestAnimationFrame(function () { ov.classList.add("is-on"); });
+    var stage = +(document.body.getAttribute("data-stage") || 1);
+    if (me) {
+      var meta = {};
+      document.querySelectorAll(".member-meta div").forEach(function (d) {
+        var t = d.querySelector("dt"), v = d.querySelector("dd");
+        if (t && v) meta[t.textContent.trim()] = v.textContent.trim();
+      });
+      var bw = words(document);
+      title.textContent = "Host · " + HOSTS[me][0];
+      rows([["Mask part", HOSTS[me][1]], ["Team role", meta["Team role"] || "—"], ["Major", meta["Major"] || "—"],
+        ["Favorite host", meta["Favorite host"] || "—"], ["Builds recorded", bw[0] + " of 8"], ["Words", bw[1].toLocaleString()]]);
+      pool = sentences(document).map(function (x) { x.k = me; return x; });
+      reverie();
+    } else {
+      var seen = [];
+      try { seen = JSON.parse(localStorage.getItem("ford-path") || "[]"); } catch (e) {}
+      title.textContent = "Team Ford";
+      rows([["Location", "Depth " + ROMAN[stage - 1] + " of V · " + STAGES[stage - 1]], ["Hosts", "Six, one face"],
+        ["Builds recorded", "reading…"], ["Words", "reading…"], ["Your path", Math.max(seen.length, 1) + " of 5 depths walked"]]);
+      quote.textContent = "Listening…"; src.textContent = "";
+      park().then(function (docs) {
+        var b = 0, w = 0; pool = [];
+        docs.forEach(function (d) {
+          if (!d[1]) return;
+          var bw = words(d[1]); b += bw[0]; w += bw[1];
+          sentences(d[1]).forEach(function (x) { x.k = d[0]; pool.push(x); });
+        });
+        var dds = list.querySelectorAll("dd");
+        dds[2].textContent = b + " individual builds";
+        dds[3].textContent = w.toLocaleString();
+        if (!ov.hidden) reverie();
+      });
+    }
+    ov.querySelector(".an-resume").focus({ preventScroll: true });
+  }
+  function close() {
+    if (ov.hidden) return;
+    clearInterval(typing);
+    ov.classList.remove("is-on");
+    document.body.classList.remove("is-analysis");
+    setTimeout(function () { ov.hidden = true; }, reduce ? 0 : 450);
+    if (last && last.focus) last.focus({ preventScroll: true });
+  }
+  trig.addEventListener("click", open);
+  ov.querySelector(".an-resume").addEventListener("click", close);
+  ov.querySelector(".an-again").addEventListener("click", reverie);
+  ov.addEventListener("click", function (e) { if (e.target === ov || e.target.classList.contains("an-grid")) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") return close();
+    var t = e.target;
+    if (e.metaKey || e.ctrlKey || e.altKey || (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)))) return;
+    if (e.key === "a" || e.key === "A") { ov.hidden ? open() : close(); }
+  });
+})();

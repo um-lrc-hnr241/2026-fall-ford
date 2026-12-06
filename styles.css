@@ -5051,3 +5051,50 @@ body::before {
 .hp-card { aspect-ratio: 1; border-radius: 50%; }
 .hp-mask { inset: 2%; width: 96%; height: 96%; }
 .hp-void small { font-size: .9rem; }
+
+/* ---------- Analysis mode ---------- */
+.an-trigger { position: fixed; left: clamp(.8rem, 2vw, 1.4rem); bottom: clamp(.8rem, 2vw, 1.4rem); z-index: 60; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(9,11,16,.75); backdrop-filter: blur(6px); cursor: pointer; transition: border-color .3s, box-shadow .3s; }
+.an-trigger span { width: .62rem; height: .62rem; border: 1px solid var(--gold); transform: rotate(45deg); transition: transform .5s, background .3s; }
+.an-trigger:hover, .an-trigger:focus-visible { border-color: var(--bone); box-shadow: 0 0 22px rgba(207,220,242,.3); }
+.an-trigger:hover span { transform: rotate(225deg); background: var(--bone); }
+body.is-analysis .an-trigger { opacity: 0; pointer-events: none; }
+
+body.is-analysis *, body.is-analysis *::before, body.is-analysis *::after { animation-play-state: paused !important; }
+body.is-analysis { overflow: hidden; }
+.an { position: fixed; inset: 0; z-index: 9000; backdrop-filter: grayscale(1) brightness(.5) contrast(1.15); -webkit-backdrop-filter: grayscale(1) brightness(.5) contrast(1.15); opacity: 0; transition: opacity .45s ease; }
+.an.is-on { opacity: 1; }
+.an *, .an *::before, .an::after { animation-play-state: running !important; }
+.an-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(207,220,242,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(207,220,242,.06) 1px, transparent 1px); background-size: 48px 48px; }
+.an-sweep { position: absolute; left: 0; right: 0; height: 2px; top: 0; background: linear-gradient(90deg, transparent, rgba(207,220,242,.9), transparent); box-shadow: 0 0 24px rgba(207,220,242,.6); animation: anSweep 1.1s cubic-bezier(.6,0,.3,1) forwards; }
+@keyframes anSweep { from { top: 0; opacity: 1; } to { top: 100%; opacity: 0; } }
+.an-freeze { position: absolute; left: clamp(1rem, 4vw, 3rem); top: clamp(5rem, 12vh, 7rem); margin: 0; font: 600 .8rem "Cormorant SC", serif; letter-spacing: .32em; text-transform: uppercase; color: var(--bone); opacity: 0; animation: anIn .5s ease .25s forwards, anBlink 1.6s steps(2) .8s infinite; }
+@keyframes anBlink { 50% { opacity: .35; } }
+.an-panel { position: absolute; right: clamp(.8rem, 3vw, 2.5rem); top: 50%; width: min(26rem, calc(100vw - 1.6rem)); max-height: calc(100vh - 2rem); overflow: auto; transform: translate(30px, -50%); opacity: 0; padding: clamp(1.2rem, 3vw, 2rem); background: rgba(9,11,16,.86); border: 1px solid rgba(207,220,242,.28); box-shadow: 0 40px 120px -20px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.03); transition: transform .6s cubic-bezier(.2,.8,.2,1) .15s, opacity .5s ease .15s; }
+.an.is-on .an-panel { transform: translate(0, -50%); opacity: 1; }
+.an-panel::before, .an-panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid var(--bone); }
+.an-panel::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+.an-panel::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+.an-k { margin: 0; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); }
+.an-title { margin: .3rem 0 1rem; font: 500 clamp(1.8rem, 4vw, 2.4rem)/1.05 "Cormorant Garamond", serif; color: var(--bone); }
+.an-list { margin: 0; display: grid; gap: 0; }
+.an-list div { display: grid; grid-template-columns: 8.5rem 1fr; gap: .8rem; padding: .5rem 0; border-top: 1px solid var(--line); opacity: 0; animation: anIn .4s ease forwards; animation-delay: calc(.35s + var(--i) * .08s); }
+.an-list dt { font: 600 .74rem "Cormorant SC", serif; letter-spacing: .14em; text-transform: uppercase; color: var(--taupe); padding-top: .15rem; }
+.an-list dd { margin: 0; color: var(--bone); }
+@keyframes anIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.an-rev { margin: 1.2rem 0 0; padding-top: 1rem; border-top: 1px solid rgba(207,220,242,.28); }
+.an-rev figcaption { font: 600 .74rem "Cormorant SC", serif; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); }
+.an-rev blockquote { margin: .5rem 0 .4rem; min-height: 4.5em; font: italic 500 1.12rem/1.45 "Cormorant Garamond", serif; color: var(--bone); }
+.an-src { font-size: .9rem; color: var(--ash); }
+.an-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
+.an-actions button { flex: 1; padding: .7rem 1rem; border: 1px solid var(--line); background: transparent; color: var(--bone); font: 600 .78rem "Cormorant SC", serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: border-color .25s, background .25s; }
+.an-actions button:hover, .an-actions button:focus-visible { border-color: var(--bone); background: rgba(207,220,242,.06); }
+.an-actions .an-resume { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.an-actions .an-resume:hover { background: #fff; }
+@media (max-width: 760px) {
+  .an-panel { top: auto; bottom: .8rem; right: .8rem; transform: translateY(30px); max-height: 78vh; }
+  .an.is-on .an-panel { transform: none; }
+  .an-list div { grid-template-columns: 7rem 1fr; }
+  .an-freeze { top: 4.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .an-sweep { display: none; } }
+body.is-analysis .an, body.is-analysis .an *, body.is-analysis .an *::before, body.is-analysis .an *::after { animation-play-state: running !important; }
