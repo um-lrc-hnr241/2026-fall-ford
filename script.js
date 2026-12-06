@@ -1845,7 +1845,7 @@ var FordMaze = (function () {
     elijah: ["Elijah", "The ears", "Moderator"], amogh: ["Amogh", "The imp at the ear", "Devil’s advocate"],
     augustus: ["Augustus", "The nose", "Checker"], grace: ["Grace", "The mouth", "Spokesperson"]
   };
-  var QS = ["What do you believe?", "Where did that come from?", "Analyze that response."];
+  var QS = ["What do you believe?", "Where did that come from?", "What were you reading?"];
 
   var trig = document.createElement("button");
   trig.type = "button";
@@ -1872,13 +1872,13 @@ var FordMaze = (function () {
   room.hidden = true;
   room.innerHTML =
     '<div class="ir-stage"></div>' +
-    '<header class="ir-top"><p class="ir-k">Below the park</p><p class="ir-title">Six hosts. Ask one.</p>' +
+    '<header class="ir-top"><p class="ir-k">Below the park</p><p class="ir-title">Six hosts. Ask one.</p><p class="ir-sub">Each host answers only in words from their own builds.</p>' +
     '<button type="button" class="ir-back">Return to the park</button></header>' +
     '<div class="ir-tags"></div>' +
     '<section class="ir-talk" aria-live="polite">' +
     '<p class="ir-hint">Choose a host to question.</p>' +
     '<div class="ir-conv" hidden><p class="ir-who"><b></b><span></span></p>' +
-    '<p class="ir-q"></p><blockquote class="ir-a"></blockquote><a class="ir-src"></a>' +
+    '<p class="ir-q"></p><p class="ir-ctx"></p><div class="ir-a"></div><a class="ir-src"></a>' +
     '<div class="ir-qs">' + QS.map(function (q, i) { return '<button type="button" data-q="' + i + '">' + q + "</button>"; }).join("") +
     '<button type="button" data-q="new">Another build</button></div></div>' +
     "</section>";
@@ -1886,7 +1886,7 @@ var FordMaze = (function () {
   var stageEl = room.querySelector(".ir-stage"), tagsEl = room.querySelector(".ir-tags");
   var conv = room.querySelector(".ir-conv"), hint = room.querySelector(".ir-hint");
   var whoB = room.querySelector(".ir-who b"), whoS = room.querySelector(".ir-who span");
-  var qEl = room.querySelector(".ir-q"), aEl = room.querySelector(".ir-a"), srcEl = room.querySelector(".ir-src");
+  var qEl = room.querySelector(".ir-q"), aEl = room.querySelector(".ir-a"), srcEl = room.querySelector(".ir-src"), ctxEl = room.querySelector(".ir-ctx");
   var qBtns = room.querySelectorAll(".ir-qs button");
 
   tagsEl.innerHTML = ORDER.map(function (k, i) {
@@ -1907,11 +1907,27 @@ var FordMaze = (function () {
       if (!pr) continue;
       var paras = [];
       pr.querySelectorAll("p").forEach(function (p) { if (!p.closest(".passage")) { var s = split(p.textContent); if (s.length) paras.push(s); } });
-      var t = e.querySelector(".entry-title");
-      if (paras.length) out.push({ n: n, title: t ? t.textContent.trim() : "", paras: paras });
+      var t = e.querySelector(".entry-title"), ps = pr.querySelector(".passage");
+      if (paras.length) out.push({ n: n, title: t ? t.textContent.trim() : "", paras: paras, authors: authors(pr), passage: ps ? passage(ps) : null });
     }
     return out;
   }
+  // who a build is reading: names in its citations, e.g. "(Elias 42)", or "Milton shows…"
+  var NOT = /^(He|She|They|This|It|Both|The|That|These|Each|One|In|Satan|Yet|Here|Such|When|While)$/;
+  function authors(pr) {
+    var t = pr.textContent, c = {}, m;
+    var a = /\(([A-Z][a-z]+)(?:\s+and\s+[A-Z][a-z]+)?\s+[IVX\d]/g, b = /\b([A-Z][a-z]{2,})\s+(?:writes|argues|explains|describes|suggests|presents|shows|claims|notes|uses|focuses|reveals|demonstrates|examines|locates|cedes|echoes)\b/g;
+    while ((m = a.exec(t))) if (!NOT.test(m[1])) c[m[1]] = (c[m[1]] || 0) + 2;
+    while ((m = b.exec(t))) if (!NOT.test(m[1])) c[m[1]] = (c[m[1]] || 0) + 1;
+    return Object.keys(c).sort(function (x, y) { return c[y] - c[x]; }).slice(0, 2);
+  }
+  function passage(ps) {
+    var lab = ps.querySelector(".label"), body = [];
+    ps.querySelectorAll("p").forEach(function (p) { if (p !== lab) body.push(p.textContent.trim()); });
+    var txt = body.join(" "), cut = txt.split(/(?<=[.!?][”’"]?)\s+(?=[A-Z“"])/).slice(0, 2).join(" ");
+    return { label: lab ? lab.textContent.trim() : "Chosen passage", text: cut.length < txt.length ? cut + " …" : cut };
+  }
+  function on(b) { return b.authors.length ? "on " + b.authors.join(" and ") : ""; }
   function load() {
     if (data) return data;
     var here = location.pathname.match(/\/(tiham|erica|elijah|amogh|augustus|grace)\//);
@@ -1927,16 +1943,26 @@ var FordMaze = (function () {
 
   /* ---- the conversation ---- */
   var host = "", build = null, typing = 0, words = {};
-  function say(text, source, href) {
+  // parts: [{label, text}] typed one after another
+  function say(parts, source, href, ctx) {
     clearInterval(typing);
+    if (typeof parts === "string") parts = [{ text: parts }];
+    ctxEl.textContent = ctx || "";
     srcEl.textContent = ""; srcEl.removeAttribute("href");
+    aEl.innerHTML = parts.map(function (p) {
+      return '<p class="ir-part">' + (p.label ? '<span class="ir-step">' + p.label + "</span>" : "") + '<span class="ir-line"></span></p>';
+    }).join("");
+    var lines = aEl.querySelectorAll(".ir-line"), steps = aEl.querySelectorAll(".ir-part");
     function done() { if (source) { srcEl.textContent = source; if (href) srcEl.href = href; } }
-    if (reduce) { aEl.textContent = text; done(); return; }
-    var i = 0; aEl.textContent = "";
+    if (reduce) { parts.forEach(function (p, k) { lines[k].textContent = p.text; steps[k].classList.add("is-in"); }); done(); return; }
+    var k = 0, i = 0; steps[0].classList.add("is-in");
     typing = setInterval(function () {
-      i += 2; aEl.textContent = text.slice(0, i);
-      if (i >= text.length) { clearInterval(typing); done(); }
-    }, 20);
+      i += 2; lines[k].textContent = parts[k].text.slice(0, i);
+      if (i >= parts[k].text.length) {
+        k++; i = 0;
+        if (k >= parts.length) { clearInterval(typing); done(); } else steps[k].classList.add("is-in");
+      }
+    }, 18);
   }
   function setQs() {
     var has = (words[host] || []).length > 0;
@@ -1954,8 +1980,11 @@ var FordMaze = (function () {
     whoB.textContent = H[k][0];
     whoS.textContent = H[k][1] + " · " + H[k][2];
     qEl.textContent = "";
-    var n = (words[k] || []).length;
-    say(n ? "Ask me." : "I have nothing to tell you yet.", n ? n + " build" + (n > 1 ? "s" : "") + " on record" : "No builds on record");
+    var list = words[k] || [], n = list.length, read = {};
+    list.forEach(function (b) { b.authors.forEach(function (a) { read[a] = 1; }); });
+    var names = Object.keys(read).slice(0, 3);
+    var ctx = n ? n + " build" + (n > 1 ? "s" : "") + " on record" + (names.length ? " · reading " + names.join(", ").replace(/, ([^,]*)$/, " and $1") : "") : "No builds on record yet";
+    say(n ? "Ask me." : "I have nothing to tell you yet.", "", "", ctx);
     setQs();
     gl && gl.select(ORDER.indexOf(k));
   }
@@ -1963,22 +1992,27 @@ var FordMaze = (function () {
     var list = words[host] || [];
     if (!list.length) return;
     var href = function (b) { return root + host + "/#build-" + b.n; };
-    var label = function (b, what) { return "— " + H[host][0] + ", Build " + b.n + (b.title ? " · " + b.title : "") + (what ? " · " + what : ""); };
+    var src = function (b) { return "— " + H[host][0] + ", Build " + b.n + " · read it in full"; };
+    var ctx = function (b) { return ["Build " + b.n, b.title, on(b)].filter(Boolean).join(" · "); };
     if (q === "new" || q === "0") {
       if (q === "new" || !build) {
         var others = list.length > 1 && build ? list.filter(function (b) { return b !== build; }) : list;
         build = pick(others);
       }
       qEl.textContent = q === "new" ? "Another build. " + QS[0] : QS[0];
-      say(pick(build.paras[build.paras.length - 1]), label(build, "conclusion"), href(build));
+      var last = build.paras[build.paras.length - 1];
+      say([{ label: "The question I started with", text: build.paras[0][0] },
+           { label: "Where I ended up", text: last[last.length - 1] === build.paras[0][0] ? last[0] : pick(last) }],
+          src(build), href(build), ctx(build));
     } else if (q === "1") {
       qEl.textContent = QS[1];
       var all = [].concat.apply([], build.paras);
       var cited = all.filter(function (s) { return /\(\s*[A-Z]?[a-z]*\s*[IVX\d]/.test(s) || /“[^”]{12,}”/.test(s); });
-      say(pick(cited.length ? cited : all), label(build, "evidence"), href(build));
+      say([{ label: "The evidence", text: pick(cited.length ? cited : all) }], src(build), href(build), ctx(build));
     } else {
       qEl.textContent = QS[2];
-      say(build.paras[0][0], label(build, "cornerstone"), href(build));
+      if (build.passage) say([{ label: build.passage.label, text: build.passage.text }], src(build), href(build), ctx(build));
+      else say([{ label: build.authors.length ? "Reading " + build.authors.join(" and ") : "What I was working from", text: (build.paras[0].length > 1 ? build.paras[0].slice(1, 3) : (build.paras[1] || build.paras[0]).slice(0, 2)).join(" ") }], src(build), href(build), ctx(build));
     }
     setQs();
   }

@@ -5161,3 +5161,12 @@ body.is-below .an-trigger { opacity: 0; pointer-events: none; }
 @keyframes anDia { 50% { transform: rotate(225deg); } }
 @media (hover: none) { .an-trigger::before { animation-duration: 4s; } }
 @media (prefers-reduced-motion: reduce) { .an-trigger::before, .an-trigger.is-whisper .an-dia { animation: none; } }
+/* interrogation room: context for every answer */
+.ir-sub { margin: .35rem 0 0; font-size: .92rem; color: var(--ash); max-width: 26rem; }
+.ir-ctx { margin: .25rem 0 0; min-height: 1.2em; font: 600 .72rem "Cormorant SC", serif; letter-spacing: .14em; text-transform: uppercase; color: var(--taupe); }
+.ir-a { margin: .45rem 0 .3rem; min-height: 3em; }
+.ir-part { margin: 0 0 .55rem; opacity: 0; transform: translateY(4px); transition: opacity .35s, transform .35s; }
+.ir-part.is-in { opacity: 1; transform: none; }
+.ir-step { display: block; font: 600 .7rem "Cormorant SC", serif; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: .1rem; }
+.ir-line { font: italic 500 clamp(1.02rem, 1.9vw, 1.2rem)/1.42 "Cormorant Garamond", serif; color: var(--bone); }
+@media (max-width: 760px) { .ir-sub { display: none; } }
