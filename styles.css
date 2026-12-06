@@ -5098,3 +5098,4 @@ body.is-analysis { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .an-sweep { display: none; } }
 body.is-analysis .an, body.is-analysis .an *, body.is-analysis .an *::before, body.is-analysis .an *::after { animation-play-state: running !important; }
+.an-actions .an-resume:focus-visible, .an-actions .an-resume:focus { background: var(--bone); color: var(--ink); border-color: var(--bone); outline: 1px solid var(--amber); outline-offset: 3px; }
