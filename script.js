@@ -1359,3 +1359,21 @@
   var nav = wrap.querySelector(".site-nav");
   wrap.insertBefore(a, nav);
 })();
+
+/* ===== Erica's mask: link the legend and the mask parts (Dec 6) ===== */
+(function maskLinks() {
+  var stage = document.querySelector(".mask-stage");
+  if (!stage) return;
+  var all = stage.querySelectorAll("[data-m]");
+  function on(m) {
+    stage.classList.toggle("is-on", !!m);
+    all.forEach(function (el) { el.classList.toggle("is-on", el.getAttribute("data-m") === m); });
+  }
+  all.forEach(function (el) {
+    var m = el.getAttribute("data-m");
+    el.addEventListener("mouseenter", function () { on(m); });
+    el.addEventListener("focus", function () { on(m); });
+    el.addEventListener("mouseleave", function () { on(""); });
+    el.addEventListener("blur", function () { on(""); });
+  });
+})();
