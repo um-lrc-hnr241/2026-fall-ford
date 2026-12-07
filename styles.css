@@ -5286,3 +5286,25 @@ body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 /* Masks that watch you (Dec 7): the hosts-page mask turns toward the cursor (set in masksLook) */
 .mask-fig { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .mask-fig { transform: none; } }
+
+/* Ask the hosts, on the home page (Dec 7) */
+.ed-ask { padding-block: clamp(3.5rem, 8vw, 6rem) clamp(1rem, 3vw, 2rem); }
+.ed-ask-inner { max-width: 46rem; }
+.ed-ask h2 { font-size: clamp(2rem, 4vw, 3rem); margin: .3em 0 .4em; }
+.ed-ask-sub { color: var(--bone); font-size: 1.1rem; margin: 0 auto 1.8rem; max-width: 36rem; }
+.home-ask .ir-ask-row { display: flex; gap: .5rem; }
+.home-ask input { flex: 1; min-width: 0; padding: .8rem 1rem; border: 1px solid var(--line); background: rgba(207,220,242,.04); color: #fff; font: 400 1.15rem "Times New Roman", Times, serif; }
+.home-ask input::placeholder { color: var(--ash); opacity: .85; font-style: italic; }
+.home-ask input:focus { outline: none; border-color: var(--bone); background: rgba(207,220,242,.08); }
+.home-ask button[type="submit"] { padding: .8rem 1.4rem; border: 1px solid var(--bone); background: transparent; color: #fff; font: 600 .9rem "Cormorant SC", serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+.home-ask button[type="submit"]:hover, .home-ask button[type="submit"]:focus-visible { background: rgba(207,220,242,.12); }
+.home-ask-try { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .6rem; margin: 1.1rem 0 0; }
+.home-ask-try .label { margin: 0 .3rem 0 0; }
+.home-ask-try button { padding: .4rem .8rem; border: 1px solid rgba(207,220,242,.28); border-radius: 999px; background: transparent; color: #fff; font: italic 400 1rem "Times New Roman", Times, serif; cursor: pointer; }
+.home-ask-try button:hover, .home-ask-try button:focus-visible { border-color: var(--bone); background: rgba(207,220,242,.08); }
+@media (max-width: 560px) { .home-ask .ir-ask-row { flex-direction: column; } }
+
+/* Gallery walk mode (Dec 7): shown only while the site tours itself */
+.walk-pill { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 9999; transform: translateY(1rem); margin: 0; padding: .6rem 1.2rem; border: 1px solid rgba(207,220,242,.35); border-radius: 999px; background: rgba(6,9,15,.82); color: #fff; font: 400 1rem "Times New Roman", Times, serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .6s, transform .6s; }
+.walk-pill span { margin-right: .6rem; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .24em; text-transform: uppercase; }
+body.is-walking .walk-pill { opacity: 1; transform: none; }

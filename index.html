@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cormorant+SC:wght@500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261207t">
-  <script src="script.js?v=20261207t" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261207u">
+  <script src="script.js?v=20261207u" defer></script>
 </head>
 <body data-stage="1">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -54,6 +54,23 @@
         </div>
         <p class="scroll-hint" aria-hidden="true">Scroll to reveal the maze</p>
         <div class="reveal-bar" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="ed ed-ask" id="ask" aria-labelledby="ask-title">
+      <div class="wrap ed-ask-inner ed-reveal">
+        <p class="label ed-center">Ask the hosts</p>
+        <h2 id="ask-title" class="ed-center">Six hosts. One question.</h2>
+        <p class="ed-center ed-ask-sub">Ask about the self, masks, freedom or memory. The hosts answer only in sentences from their own builds.</p>
+        <form class="home-ask" autocomplete="off">
+          <label class="sr-only" for="home-ask-in">Your question for the hosts</label>
+          <div class="ir-ask-row"><input id="home-ask-in" type="text" maxlength="160" placeholder="Is there a true self under the mask?"><button type="submit">Ask</button></div>
+          <p class="home-ask-try"><span class="label">Or try</span>
+            <button type="button" data-ask="Is the self real or built?">Is the self real or built?</button>
+            <button type="button" data-ask="Can a mask become your face?">Can a mask become your face?</button>
+            <button type="button" data-ask="Are we ever free?">Are we ever free?</button>
+          </p>
+        </form>
       </div>
     </section>
 

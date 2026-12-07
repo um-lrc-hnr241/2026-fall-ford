@@ -2351,6 +2351,18 @@ var FordMaze = (function () {
     setTimeout(function () { room.hidden = true; gl && gl.stop(); document.body.classList.remove("is-below"); }, reduce ? 0 : 500);
     if (last && last.focus) last.focus({ preventScroll: true });
   }
+  // let the home page's Ask box and the gallery walk use the room
+  window.FordRoom = {
+    open: open, close: close,
+    isOpen: function () { return !room.hidden; },
+    ready: function () { return load().then(function (w) { words = w; bank = null; return w; }); },
+    choose: function (k) { choose(k); },
+    preset: function (i) { ask(String(i)); },
+    ask: function (q) {
+      askIn.value = q;
+      if (askForm.requestSubmit) askForm.requestSubmit(); else askForm.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+  };
   trig.addEventListener("click", open);
   trig2 && trig2.addEventListener("click", open);
   room.querySelector(".ir-back").addEventListener("click", close);
@@ -2393,4 +2405,115 @@ var FordLook = { x: 0, y: 0, on: false };
   }, { passive: true });
   document.documentElement.addEventListener("mouseleave", function () { FordLook.on = false; queue(); });
   addEventListener("scroll", queue, { passive: true });
+})();
+
+/* ===== Ask the hosts from the home page (Dec 7): the question opens the room below the park,
+   already asked. Answers come only from sentences in the hosts' own builds. ===== */
+(function homeAsk() {
+  var form = document.querySelector(".home-ask");
+  if (!form || !window.FordRoom) return;
+  var input = form.querySelector("input");
+  function go(q) {
+    q = (q || "").trim();
+    if (!q) { input.focus(); return; }
+    FordRoom.open();
+    FordRoom.ready().then(function () { setTimeout(function () { FordRoom.ask(q); }, 350); });
+  }
+  form.addEventListener("submit", function (e) { e.preventDefault(); go(input.value); });
+  form.querySelectorAll("[data-ask]").forEach(function (b) {
+    b.addEventListener("click", function () { input.value = b.getAttribute("data-ask"); go(input.value); });
+  });
+})();
+
+/* ===== Gallery walk mode (Dec 7, for the Dec 9 vote). Opt-in: open the site with ?walk
+   (and ?walk=off to stop). After 25 s with nobody touching the laptop, the site gives itself
+   a tour: on the home page Dolores's reflection turns into the maze, then the room below the
+   park opens and each host answers a question in words from their own builds, while the masks
+   follow an imaginary visitor. Any real touch, click, key or mouse move hands it back. ===== */
+(function galleryWalk() {
+  try {
+    var qp = new URLSearchParams(location.search).get("walk");
+    if (qp === "off" || qp === "0") sessionStorage.removeItem("ford-walk");
+    else if (qp !== null) sessionStorage.setItem("ford-walk", "1");
+    if (sessionStorage.getItem("ford-walk") !== "1") return;
+  } catch (e) { return; }
+  var IDLE = 25000, ORDER = ["tiham", "erica", "elijah", "amogh", "augustus", "grace"];
+  var ASKS = ["0", "Is the self real or built?", "1", "Can a mask become your face?", "2", "Are we ever free?"];
+  var idleT = 0, steps = [], touring = false, openedRoom = false, raf = 0, t0 = 0, round = 0;
+  var home = !!document.querySelector(".hero");
+
+  var pill = document.createElement("p");
+  pill.className = "walk-pill"; pill.setAttribute("aria-hidden", "true");
+  pill.innerHTML = "<span>Gallery walk</span> Touch anything to explore on your own";
+  document.body.appendChild(pill);
+
+  function later(fn, ms) { steps.push(setTimeout(function () { if (touring) fn(); }, ms)); }
+  function scrollTo(y, ms) {
+    var from = scrollY, start = performance.now();
+    (function step(now) {
+      if (!touring) return;
+      var k = Math.min(1, (now - start) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      window.scrollTo(0, from + (y - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(start);
+  }
+  // an imaginary visitor's gaze, drifting slowly over the screen
+  function gaze(now) {
+    if (!touring) return;
+    var t = (now - t0) / 1000;
+    if (window.FordLook) { FordLook.on = true; FordLook.x = innerWidth * (.5 + .38 * Math.sin(t * .45)); FordLook.y = innerHeight * (.42 + .25 * Math.sin(t * .31 + 1)); }
+    raf = requestAnimationFrame(gaze);
+  }
+  function roomTour(done) {
+    if (!window.FordRoom || document.querySelector(".boot")) return done();
+    if (!FordRoom.isOpen()) { FordRoom.open(); openedRoom = true; }
+    FordRoom.ready().then(function () {
+      var at = 1800;
+      ORDER.forEach(function (k, i) {
+        later(function () { FordRoom.choose(k); }, at);
+        var q = ASKS[(i + round) % ASKS.length];
+        later(function () { if (/^\d$/.test(q)) FordRoom.preset(q); else FordRoom.ask(q); }, at + 1600);
+        at += 11000;
+      });
+      later(function () { round++; FordRoom.close(); openedRoom = false; }, at);
+      later(done, at + 1500);
+    });
+  }
+  function loop() {
+    if (!touring) return;
+    if (home) {
+      scrollTo(0, 1200);
+      later(function () { scrollTo(Math.max(0, document.querySelector(".hero").offsetHeight - innerHeight), 9000); }, 2500);
+      later(function () { scrollTo(0, 3500); }, 13500);
+      later(function () { roomTour(loop); }, 17500);
+    } else roomTour(function () { later(loop, 4000); });
+  }
+  function start() {
+    if (touring) return;
+    if (document.querySelector(".boot")) return arm();
+    touring = true; document.body.classList.add("is-walking");
+    t0 = performance.now(); raf = requestAnimationFrame(gaze);
+    loop();
+  }
+  function stop() {
+    if (!touring) return;
+    touring = false; document.body.classList.remove("is-walking");
+    steps.forEach(clearTimeout); steps = []; cancelAnimationFrame(raf);
+    if (window.FordLook) FordLook.on = false;
+    if (openedRoom && window.FordRoom) FordRoom.close();
+    openedRoom = false;
+  }
+  function arm() { clearTimeout(idleT); idleT = setTimeout(start, IDLE); }
+  var lx = -1, ly = -1;
+  function human(e) {
+    if (e.type === "pointermove") {
+      if (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) < 3) return;
+      lx = e.clientX; ly = e.clientY;
+    }
+    stop(); arm();
+  }
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"].forEach(function (t) {
+    addEventListener(t, human, { capture: true, passive: true });
+  });
+  arm();
 })();
