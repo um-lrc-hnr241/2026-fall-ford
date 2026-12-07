@@ -5282,3 +5282,7 @@ body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 @media (min-width: 640px) { .rd-ideas { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1200px) { .rd-ideas { grid-template-columns: repeat(4, 1fr); } }
 .ir-a { max-height: 34vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(207,220,242,.35) transparent; }
+
+/* Masks that watch you (Dec 7): the hosts-page mask turns toward the cursor (set in masksLook) */
+.mask-fig { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .mask-fig { transform: none; } }

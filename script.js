@@ -1785,16 +1785,7 @@ var FordMaze = (function () {
     card.setAttribute("aria-pressed", on ? "true" : "false");
     fig.querySelector(".hp-hint").textContent = on ? "Put it back on" : "Tap the mask";
   });
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    card.addEventListener("pointermove", function (e) {
-      var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      card.style.setProperty("--rx", (-y * 14).toFixed(2) + "deg");
-      card.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
-      card.style.setProperty("--sx", (50 + x * 80).toFixed(1) + "%");
-      card.style.setProperty("--sy", (50 + y * 80).toFixed(1) + "%");
-    });
-    card.addEventListener("pointerleave", function () { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
-  }
+  /* the mask follows the cursor: see masksLook() */
 
   /* eight-build track + reading time */
   var words = 0, posted = 0, dots = "";
@@ -2307,12 +2298,23 @@ var FordMaze = (function () {
         m.fmat.opacity = Math.min(1, m.mat.opacity * 1.5 + 0.1 + pulse);
         var sway = reduce ? 0 : Math.sin(t * 0.7 + i * 1.3) * 0.05;
         m.g.position.set(L.x, L.y + m.lift * 0.12 + (reduce ? 0 : Math.sin(t * 0.9 + i) * 0.03), L.z + m.lift * (mobile ? 0.3 : 0.9));
-        m.g.rotation.set(0, L.r * (1 - m.lift) + sway * (1 - m.lift), 0);
+        // look toward the cursor, from where this mask sits on screen
+        var lx = 0, ly = 0;
+        if (!reduce && FordLook.on && m.sx != null) {
+          var sr = stageEl.getBoundingClientRect();
+          lx = Math.max(-1, Math.min(1, (FordLook.x - sr.left - m.sx) / (sr.width * 0.5)));
+          ly = Math.max(-1, Math.min(1, (FordLook.y - sr.top - m.sy) / (sr.height * 0.5)));
+        }
+        m.lx = (m.lx || 0) + (lx * 0.55 - (m.lx || 0)) * Math.min(1, dt * 4);
+        m.ly = (m.ly || 0) + (ly * 0.35 - (m.ly || 0)) * Math.min(1, dt * 4);
+        m.g.rotation.set(m.ly, L.r * (1 - m.lift) + sway * (1 - m.lift) + m.lx, 0);
         m.g.scale.setScalar(L.s * (1 + m.lift * (mobile ? 0.06 : 0.18)));
       });
       renderer.render(scene, camera);
       // labels under each mask
       masks.forEach(function (m, i) {
+        v.set(0, 0, 0).applyMatrix4(m.g.matrixWorld).project(camera);
+        m.sx = (v.x + 1) / 2 * stageEl.clientWidth; m.sy = (1 - v.y) / 2 * stageEl.clientHeight;
         v.set(0, -1.25, 0).applyMatrix4(m.g.matrixWorld).project(camera);
         tags[i].style.transform = "translate(-50%, 0) translate(" + ((v.x + 1) / 2 * stageEl.clientWidth).toFixed(1) + "px," + ((1 - v.y) / 2 * stageEl.clientHeight).toFixed(1) + "px)";
       });
@@ -2358,4 +2360,37 @@ var FordMaze = (function () {
     if (e.metaKey || e.ctrlKey || e.altKey || (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)))) return;
     if ((e.key === "a" || e.key === "A") && room.hidden) open();
   });
+})();
+
+/* ===== Masks that watch you (Dec 7, Augustus's idea): every mask turns slightly toward the cursor,
+   wherever it is on the page. FordLook holds the last pointer position for the 3D room too. ===== */
+var FordLook = { x: 0, y: 0, on: false };
+(function masksLook() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var queued = false;
+  function apply() {
+    queued = false;
+    var els = document.querySelectorAll(".hp-card, .mask-fig");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      var x = 0, y = 0;
+      if (FordLook.on) {
+        x = Math.max(-1, Math.min(1, (FordLook.x - (r.left + r.width / 2)) / (innerWidth * 0.5)));
+        y = Math.max(-1, Math.min(1, (FordLook.y - (r.top + r.height / 2)) / (innerHeight * 0.5)));
+      }
+      var big = el.classList.contains("mask-fig");
+      el.style.setProperty("--rx", (-y * (big ? 9 : 14)).toFixed(2) + "deg");
+      el.style.setProperty("--ry", (x * (big ? 12 : 18)).toFixed(2) + "deg");
+      el.style.setProperty("--sx", (50 + x * 40).toFixed(1) + "%");
+      el.style.setProperty("--sy", (50 + y * 40).toFixed(1) + "%");
+    }
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+  addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    FordLook.x = e.clientX; FordLook.y = e.clientY; FordLook.on = true; queue();
+  }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", function () { FordLook.on = false; queue(); });
+  addEventListener("scroll", queue, { passive: true });
 })();

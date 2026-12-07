@@ -263,6 +263,9 @@ function init() {
     return hit ? hit.object.userData.id : "";
   }
   const el = renderer.domElement;
+  const look = { x: 0, y: 0, on: false };
+  window.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") { look.x = e.clientX; look.y = e.clientY; look.on = true; } }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => { look.on = false; });
   el.style.cursor = "grab"; el.style.touchAction = "pan-y";
   el.addEventListener("pointerdown", (e) => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; });
   window.addEventListener("pointerup", () => { dragging = false; });
@@ -308,7 +311,13 @@ function init() {
     if (!visible) return;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     idle += dt;
-    if (!reduce && !dragging && idle > 4) yawTo = -0.35 + Math.sin(t * 0.25) * 0.28;
+    // the mask watches the cursor wherever it is on the page (Augustus's idea); drag still wins
+    if (!reduce && !dragging && look.on && idle > 1.2) {
+      const r = el.getBoundingClientRect();
+      const lx = Math.max(-1, Math.min(1, (look.x - (r.left + r.width / 2)) / (innerWidth * 0.5)));
+      const ly = Math.max(-1, Math.min(1, (look.y - (r.top + r.height / 2)) / (innerHeight * 0.5)));
+      yawTo = lx * 0.7; pitchTo = -0.05 + ly * 0.38;
+    } else if (!reduce && !dragging && idle > 4) yawTo = -0.35 + Math.sin(t * 0.25) * 0.28;
     yaw += (yawTo - yaw) * Math.min(1, dt * 4);
     pitch += (pitchTo - pitch) * Math.min(1, dt * 4);
     mask.rotation.set(pitch + (reduce ? 0 : Math.sin(t * 0.6) * 0.015), yaw, 0);
