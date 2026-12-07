@@ -5242,7 +5242,8 @@ body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 .site-nav a.has-ring { gap: .32em; }
 
 /* long journal entries: let a page scroll instead of clipping the text */
-.codex-page { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b9b1a3 transparent; }
+.codex-page { overflow: hidden; }
+.pg-cont > p:first-child { text-indent: 0; }
 
 /* Below the park: ask in your own words */
 .ir-ask { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid rgba(207,220,242,.16); }

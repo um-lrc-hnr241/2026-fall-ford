@@ -1768,7 +1768,7 @@ var FordMaze = (function () {
   fig.innerHTML =
     '<button type="button" class="hp-card" aria-pressed="false" aria-label="Take ' + me[0] + '’s mask off">' +
     '<span class="hp-under">' + (photo[id]
-      ? '<img src="../images/headshots/' + id + '.jpg?v=2" alt="' + me[0] + '" loading="eager">'
+      ? '<img src="../images/headshots/' + id + '.jpg?v=3" alt="' + me[0] + '" loading="eager">'
       : '<span class="hp-void">' + me[0].charAt(0) + '<small>No face behind this one yet</small></span>') + "</span>" +
     face(me[1]) + '<span class="hp-sheen"></span></button>' +
     '<figcaption><span class="label">' + me[2] + '</span><span class="hp-hint">Tap the mask</span></figcaption>';
@@ -1837,7 +1837,7 @@ var FordMaze = (function () {
   ring.innerHTML = '<p class="label">Six plates, one face</p><ul>' + order.map(function (k) {
     var h = H[k];
     return '<li' + (k === id ? ' class="is-me"' : "") + '><a href="../' + k + '/"' + (k === id ? ' aria-current="page"' : "") + ">" +
-      '<span class="hp-dot">' + (photo[k] ? '<img src="../images/headshots/' + k + '.jpg?v=2" alt="" loading="lazy">' : "<i>" + h[0].charAt(0) + "</i>") + "</span>" +
+      '<span class="hp-dot">' + (photo[k] ? '<img src="../images/headshots/' + k + '.jpg?v=3" alt="" loading="lazy">' : "<i>" + h[0].charAt(0) + "</i>") + "</span>" +
       "<b>" + h[0] + "</b><small>" + h[2] + "</small></a></li>";
   }).join("") + "</ul>";
   var nextNav = document.querySelector("main .next-page");
