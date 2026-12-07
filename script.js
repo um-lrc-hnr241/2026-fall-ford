@@ -2437,15 +2437,22 @@ var FordLook = { x: 0, y: 0, on: false };
     else if (qp !== null) sessionStorage.setItem("ford-walk", "1");
     if (sessionStorage.getItem("ford-walk") !== "1") return;
   } catch (e) { return; }
-  var IDLE = 25000, ORDER = ["tiham", "erica", "elijah", "amogh", "augustus", "grace"];
+  var IDLE = 15000, ORDER = ["tiham", "erica", "elijah", "amogh", "augustus", "grace"];
   var ASKS = ["0", "Is the self real or built?", "1", "Can a mask become your face?", "2", "Are we ever free?"];
   var idleT = 0, steps = [], touring = false, openedRoom = false, raf = 0, t0 = 0, round = 0;
   var home = !!document.querySelector(".hero");
 
   var pill = document.createElement("p");
   pill.className = "walk-pill"; pill.setAttribute("aria-hidden", "true");
-  pill.innerHTML = "<span>Gallery walk</span> Touch anything to explore on your own";
   document.body.appendChild(pill);
+  // the notice is always there in walk mode, so you can tell it is on
+  var due = 0, tickT = 0;
+  function label() {
+    if (touring) { pill.innerHTML = "<span>Gallery walk</span> Touch anything to explore on your own"; return; }
+    var left = Math.max(0, Math.ceil((due - Date.now()) / 1000));
+    pill.innerHTML = "<span>Gallery walk on</span> Tour starts in " + left + " s if nobody touches the laptop";
+  }
+  document.body.classList.add("is-walk-mode");
 
   function later(fn, ms) { steps.push(setTimeout(function () { if (touring) fn(); }, ms)); }
   function scrollTo(y, ms) {
@@ -2490,20 +2497,24 @@ var FordLook = { x: 0, y: 0, on: false };
   }
   function start() {
     if (touring) return;
-    if (document.querySelector(".boot")) return arm();
-    touring = true; document.body.classList.add("is-walking");
+    var boot = document.querySelector(".boot");
+    if (boot) { var sk = boot.querySelector(".boot-skip"); if (sk) sk.click(); setTimeout(start, 1600); return; }
+    touring = true; document.body.classList.add("is-walking"); label();
     t0 = performance.now(); raf = requestAnimationFrame(gaze);
     loop();
   }
   function stop() {
     if (!touring) return;
-    touring = false; document.body.classList.remove("is-walking");
+    touring = false; document.body.classList.remove("is-walking"); label();
     steps.forEach(clearTimeout); steps = []; cancelAnimationFrame(raf);
     if (window.FordLook) FordLook.on = false;
     if (openedRoom && window.FordRoom) FordRoom.close();
     openedRoom = false;
   }
-  function arm() { clearTimeout(idleT); idleT = setTimeout(start, IDLE); }
+  function arm() {
+    clearTimeout(idleT); idleT = setTimeout(start, IDLE); due = Date.now() + IDLE; label();
+    clearInterval(tickT); tickT = setInterval(function () { if (touring) return clearInterval(tickT); label(); }, 1000);
+  }
   var lx = -1, ly = -1;
   function human(e) {
     if (e.type === "pointermove") {

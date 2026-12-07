@@ -5307,4 +5307,5 @@ body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 /* Gallery walk mode (Dec 7): shown only while the site tours itself */
 .walk-pill { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 9999; transform: translateY(1rem); margin: 0; padding: .6rem 1.2rem; border: 1px solid rgba(207,220,242,.35); border-radius: 999px; background: rgba(6,9,15,.82); color: #fff; font: 400 1rem "Times New Roman", Times, serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .6s, transform .6s; }
 .walk-pill span { margin-right: .6rem; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .24em; text-transform: uppercase; }
-body.is-walking .walk-pill { opacity: 1; transform: none; }
+body.is-walk-mode .walk-pill { opacity: .8; transform: none; }
+body.is-walking .walk-pill { opacity: 1; }
