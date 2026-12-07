@@ -5309,3 +5309,40 @@ body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 .walk-pill span { margin-right: .6rem; font: 600 .78rem "Cormorant SC", serif; letter-spacing: .24em; text-transform: uppercase; }
 body.is-walk-mode .walk-pill { opacity: .8; transform: none; }
 body.is-walking .walk-pill { opacity: 1; }
+
+/* Draw your own route: an optional game at the centre (Dec 7) */
+.route-game { display: grid; grid-template-columns: minmax(0, 560px) minmax(14rem, 1fr); gap: clamp(1.2rem, 4vw, 3rem); align-items: start; }
+@media (max-width: 820px) { .route-game { grid-template-columns: 1fr; } }
+.rt-board { position: relative; width: 100%; max-width: 560px; }
+.rt-canvas { display: block; border: 1px solid var(--line); outline: none; touch-action: none; }
+.rt-canvas:focus-visible { border-color: var(--bone); }
+.rt-start { position: absolute; inset: 0; display: grid; place-content: center; gap: .9rem; text-align: center; background: rgba(4,6,10,.72); transition: opacity .5s; }
+.rt-start button { justify-self: center; }
+.rt-start p { margin: 0; color: var(--bone); font-size: 1rem; }
+.route-game.is-playing .rt-start { opacity: 0; pointer-events: none; }
+.rt-begin, .rt-acts button, .rt-again, .rt-cine-done { padding: .7rem 1.5rem; border: 1px solid var(--bone); background: transparent; color: #fff; font: 600 .9rem "Cormorant SC", serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+.rt-begin:hover, .rt-acts button:hover, .rt-again:hover, .rt-cine-done:hover, .rt-begin:focus-visible, .rt-acts button:focus-visible, .rt-again:focus-visible, .rt-cine-done:focus-visible { background: rgba(207,220,242,.12); }
+.rt-acts kbd { margin-left: .4rem; font: inherit; opacity: .7; }
+.rt-status { min-height: 4.8em; margin: 0 0 1.2rem; color: #fff; font-size: 1.15rem; line-height: 1.5; }
+.rt-stats { display: flex; gap: 1.6rem; margin: 0 0 1.4rem; }
+.rt-stats div { display: grid; gap: .2rem; }
+.rt-stats dt { font: 600 .74rem "Cormorant SC", serif; letter-spacing: .22em; text-transform: uppercase; color: var(--bone); }
+.rt-stats dd { margin: 0; font: 500 1.6rem "Cormorant Garamond", serif; color: #fff; }
+.rt-pad { display: grid; grid-template-columns: repeat(3, 3.2rem); grid-template-rows: repeat(3, 3.2rem); gap: .35rem; margin-bottom: 1.2rem; }
+.rt-pad button { border: 1px solid rgba(207,220,242,.3); background: rgba(207,220,242,.04); color: #fff; font-size: 1.2rem; cursor: pointer; }
+.rt-pad button:hover, .rt-pad button:focus-visible { border-color: var(--bone); background: rgba(207,220,242,.1); }
+.rt-pad [data-d="0"] { grid-area: 1 / 2; } .rt-pad [data-d="3"] { grid-area: 2 / 1; } .rt-pad .rt-wait { grid-area: 2 / 2; font: 600 .7rem "Cormorant SC", serif; letter-spacing: .14em; text-transform: uppercase; }
+.rt-pad [data-d="1"] { grid-area: 2 / 3; } .rt-pad [data-d="2"] { grid-area: 3 / 2; }
+.rt-acts { display: flex; flex-wrap: wrap; gap: .6rem; }
+.rt-again { margin-top: 1rem; }
+.rt-cine { --bg: 0; position: fixed; inset: 0; z-index: 9600; background: #020305; opacity: 0; transition: opacity .9s ease; overflow: hidden; }
+.rt-cine.is-on { opacity: 1; }
+.rt-cine-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--bg); filter: saturate(.55) brightness(.75); }
+.rt-cine-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rt-cine-copy { position: absolute; left: 50%; bottom: 12vh; transform: translateX(-50%); width: min(40rem, 90vw); text-align: center; }
+.rt-cine-copy p { margin: 0 0 .6rem; font: italic 500 clamp(1.3rem, 2.6vw, 2rem) "Cormorant Garamond", serif; color: #fff; text-shadow: 0 2px 18px #000; opacity: 0; transform: translateY(8px); transition: opacity 1.4s, transform 1.4s; }
+.rt-cine-done { margin-top: 1.4rem; opacity: 0; transition: opacity 1.2s; background: rgba(2,3,5,.6); }
+.rt-cine.c1 .rt-c1, .rt-cine.c2 .rt-c2, .rt-cine.c3 .rt-c3 { opacity: 1; transform: none; }
+.rt-cine.c3 .rt-cine-done { opacity: 1; }
+.rt-cine-skip { position: absolute; right: 1.4rem; top: 1.2rem; margin: 0; font: 600 .74rem "Cormorant SC", serif; letter-spacing: .22em; text-transform: uppercase; color: var(--bone); }
+@media (prefers-reduced-motion: reduce) { .rt-cine, .rt-cine-copy p { transition: none; } }

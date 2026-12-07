@@ -2357,7 +2357,8 @@ var FordMaze = (function () {
     isOpen: function () { return !room.hidden; },
     ready: function () { return load().then(function (w) { words = w; bank = null; return w; }); },
     choose: function (k) { choose(k); },
-    preset: function (i) { ask(String(i)); },
+    // follow-ups ("Where did that come from?") need a first answer to follow
+    preset: function (i) { i = String(i); ask(i !== "0" && i !== "new" && !build ? "0" : i); },
     ask: function (q) {
       askIn.value = q;
       if (askForm.requestSubmit) askForm.requestSubmit(); else askForm.dispatchEvent(new Event("submit", { cancelable: true }));
