@@ -5243,3 +5243,41 @@ body.is-below > .score-toggle { opacity: 0 !important; pointer-events: none; }
 
 /* long journal entries: let a page scroll instead of clipping the text */
 .codex-page { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b9b1a3 transparent; }
+
+/* Below the park: ask in your own words */
+.ir-ask { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid rgba(207,220,242,.16); }
+.ir-ask-l { display: block; margin-bottom: .45rem; font: 600 .74rem "Cormorant SC", serif; letter-spacing: .24em; text-transform: uppercase; color: var(--bone); }
+.ir-ask-row { display: flex; gap: .5rem; }
+.ir-ask input { flex: 1; min-width: 0; padding: .55rem .8rem; border: 1px solid var(--line); background: rgba(207,220,242,.04); color: #fff; font: 400 1.05rem "Times New Roman", Times, serif; }
+.ir-ask input::placeholder { color: var(--ash); opacity: .8; font-style: italic; }
+.ir-ask input:focus { outline: none; border-color: var(--bone); background: rgba(207,220,242,.08); }
+.ir-ask button { padding: .55rem 1.1rem; border: 1px solid var(--bone); background: transparent; color: #fff; font: 600 .85rem "Cormorant SC", serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; transition: background .25s; }
+.ir-ask button:hover, .ir-ask button:focus-visible { background: rgba(207,220,242,.12); }
+@media (max-width: 600px) { .ir-ask-l { font-size: .68rem; } .ir-ask input { font-size: 1rem; } }
+
+/* Builds page: 02 / The reading */
+.reading .rd-lede { max-width: 46rem; margin: 0 0 2.2rem; color: var(--bone); }
+.rd-source { max-width: 52rem; margin: 0 0 3rem; padding: 1.3rem 1.5rem; border: 1px solid var(--line); background: rgba(207,220,242,.03); }
+.rd-source p { margin: .5rem 0 0; color: var(--bone); line-height: 1.6; }
+.rd-source .label { margin: 0 0 .2rem; }
+.rd-source cite { font-style: italic; }
+.rd-note { font-size: .95rem; color: var(--ash) !important; }
+.rd-ideas { list-style: none; margin: 0 0 3.2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.4rem; }
+.rd-ideas li { padding: 1.3rem 1.3rem 1.4rem; border-top: 1px solid var(--bone); background: rgba(207,220,242,.025); }
+.rd-ideas .label { margin: 0; }
+.rd-ideas h3 { margin: .35rem 0 .6rem; font: 500 1.45rem/1.2 "Cormorant Garamond", serif; color: #fff; }
+.rd-ideas p:not(.label) { margin: 0; color: var(--bone); line-height: 1.6; }
+.rd-lines > .label { margin: 0 0 1rem; }
+.rd-lines ol { list-style: none; margin: 0; padding: 0; }
+.rd-line { padding: 1.3rem 0; border-top: 1px solid var(--line); }
+.rd-line blockquote { margin: 0; }
+.rd-line blockquote p { margin: 0; font: italic 400 clamp(1.2rem, 2.2vw, 1.55rem)/1.35 "Cormorant Garamond", serif; color: #fff; }
+.rd-cite { margin: .45rem 0 .55rem; font-size: .92rem; color: var(--ash); }
+.rd-used { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .9rem; }
+.rd-used .label { margin-right: .2rem; }
+.rd-used a { color: var(--bone); text-decoration: none; border-bottom: 1px solid rgba(207,220,242,.35); font-size: .98rem; transition: border-color .25s, color .25s; }
+.rd-used a:hover, .rd-used a:focus-visible { color: #fff; border-color: #fff; }
+.rd-ideas { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .rd-ideas { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .rd-ideas { grid-template-columns: repeat(4, 1fr); } }
+.ir-a { max-height: 34vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(207,220,242,.35) transparent; }

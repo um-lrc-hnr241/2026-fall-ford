@@ -854,6 +854,7 @@ var FordMaze = (function () {
 
     // one bar = 4 beats; 8 bars per cycle; layers enter as the cycles build
     function schedule() {
+      if (nextTime < ctx.currentTime - 0.05) sync(); // the tab slept: rejoin the clock
       while (nextTime < ctx.currentTime + 0.6) {
         var bar = Math.floor(step / 8) % 8;
         var cycle = Math.floor(step / 64);
@@ -876,17 +877,44 @@ var FordMaze = (function () {
           organ(note + 12, t, BEAT * 0.55, cycle >= 3 ? 0.03 : 0.022, 0.03);
         }
         nextTime += BEAT / 2;
+        last = step;
         step++;
       }
     }
 
-    function start(fromStep, fade) {
-      if (!ctx) setup();
+    // The score runs on one clock for the whole visit. Turning it off only
+    // mutes it; turning it on (or opening another page) joins the music at
+    // the beat it has reached, so the rhythm never restarts or stumbles.
+    var EP = "ford-score-epoch", HALF = BEAT / 2, last = -1;
+    function epoch(make) {
+      var e = 0;
+      try { e = +sessionStorage.getItem(EP) || 0; } catch (x) {}
+      if (!e && make) { e = Date.now(); try { sessionStorage.setItem(EP, String(e)); } catch (x) {} }
+      return e;
+    }
+    function sync() {
+      var e = epoch(true), now = Date.now() / 1000, t0 = e / 1000;
+      var s = Math.max(Math.ceil((now - t0 + 0.08) / HALF), last + 1);
+      step = s;
+      nextTime = ctx.currentTime + (t0 + s * HALF - now);
+    }
+
+    function start(fade) {
+      if (!ctx) {
+        setup();
+        ctx.addEventListener("statechange", function () { if (ctx.state === "running" && playing) sync(); });
+      }
       ctx.resume();
       if (playing) return;
       playing = true;
-      nextTime = ctx.currentTime + 0.1;
-      step = fromStep || 0;
+      sync();
+      // joining mid-bar: bring in the chord that is already sounding
+      var sub = step % 8;
+      if (sub) {
+        var ch = CHORDS[Math.floor(step / 8) % 8], rem = (8 - sub) * HALF + BEAT * 0.2;
+        organ(ch[0] - 12, nextTime, rem, 0.05, 0.6);
+        ch.forEach(function (m) { organ(m, nextTime, rem, 0.035, 0.7); });
+      }
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
       master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + (fade || 4));
@@ -911,27 +939,12 @@ var FordMaze = (function () {
 
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      if (playing) { stop(); save(false); } else { start(); save(true); }
+      if (playing) { stop(); save(false); } else { start(epoch() ? 1.5 : 4); save(true); }
     });
 
-    // Carry the score across pages: remember where it was when the page
-    // closes, and pick it up at that point (advanced by the time spent
-    // loading) on the next page, so the music keeps its place.
-    var POS = "ford-score-pos";
-    window.addEventListener("pagehide", function () {
-      if (!playing) return;
-      try { sessionStorage.setItem(POS, JSON.stringify({ step: step, at: Date.now() })); } catch (e) {}
-    });
+    // On every page the score picks up the same clock, already in step.
     if (pref()) {
-      var from = 0, fade = 4;
-      try {
-        var p = JSON.parse(sessionStorage.getItem(POS) || "null");
-        if (p && Date.now() - p.at < 30 * 60 * 1000) {
-          from = p.step + Math.round((Date.now() - p.at) / 1000 / (BEAT / 2));
-          fade = 0.8;
-        }
-      } catch (e) {}
-      start(from, fade);
+      start(epoch() ? 0.8 : 4);
       // Chrome lets this play after a click on the same site; other
       // browsers keep it paused until the first tap or key.
       if (ctx.state !== "running") {
@@ -1899,6 +1912,9 @@ var FordMaze = (function () {
     '<p class="ir-q"></p><p class="ir-ctx"></p><div class="ir-a"></div><a class="ir-src"></a>' +
     '<div class="ir-qs">' + QS.map(function (q, i) { return '<button type="button" data-q="' + i + '">' + q + "</button>"; }).join("") +
     '<button type="button" data-q="new">Another build</button></div></div>' +
+    '<form class="ir-ask" autocomplete="off"><label class="ir-ask-l" for="ir-ask-in">Or ask in your own words</label>' +
+    '<div class="ir-ask-row"><input id="ir-ask-in" type="text" maxlength="160" placeholder="Is there a true self under the mask?">' +
+    '<button type="submit">Ask</button></div></form>' +
     "</section>";
   document.body.appendChild(room);
   var stageEl = room.querySelector(".ir-stage"), tagsEl = room.querySelector(".ir-tags");
@@ -2036,6 +2052,98 @@ var FordMaze = (function () {
   }
   tags.forEach(function (t) { t.addEventListener("click", function () { choose(t.getAttribute("data-k")); }); });
   qBtns.forEach(function (b) { b.addEventListener("click", function () { ask(b.getAttribute("data-q")); }); });
+
+  /* ---- questions in the visitor's own words ----
+     No AI writes anything here. The room looks for the sentences in the
+     hosts' own builds that come closest to the question and lets them
+     answer with those, each with a link to the build it came from. */
+  var STOP = ("a an and are as at be been but by can could did do does for from had has have how i if in into is it its me my "
+    + "no not of on or our so than that the their them then there these they this to too was we were what when where which "
+    + "who whom why will with would you your about just more most some such any all only own same other into over also "
+    + "really think tell say said one ones us very much many way ever").split(" ");
+  var SYN = { real: "authent", true: "authent", genuine: "authent", authentic: "authent", authenticity: "authent",
+    masks: "mask", masked: "mask", masking: "mask", face: "mask", faces: "mask",
+    free: "free", freedom: "free", liberty: "free", choice: "choos", choose: "choos", chose: "choos", choices: "choos",
+    self: "self", selves: "self", identity: "self", identities: "self", who: "self",
+    conscious: "consc", consciousness: "consc", aware: "consc", awareness: "consc", mind: "consc",
+    memory: "memor", memories: "memor", remember: "memor", past: "memor",
+    court: "court", courtier: "court", courtiers: "court", host: "host", hosts: "host", westworld: "host", android: "host" };
+  function terms(t) {
+    var out = [];
+    (t.toLowerCase().replace(/[’']s\b/g, "").match(/[a-z]+/g) || []).forEach(function (w) {
+      if (STOP.indexOf(w) > -1 || w.length < 3 && !SYN[w]) return;
+      var k = SYN[w] || (w.length > 6 ? w.slice(0, 6) : w.replace(/(es|s)$/, ""));
+      if (out.indexOf(k) < 0) out.push(k);
+    });
+    return out;
+  }
+  var bank = null;
+  function makeBank() {
+    var rows = [], df = {};
+    ORDER.forEach(function (k) {
+      (words[k] || []).forEach(function (b) {
+        b.paras.forEach(function (ps, pi) {
+          ps.forEach(function (t, si) {
+            var tm = terms(t);
+            tm.forEach(function (x) { df[x] = (df[x] || 0) + 1; });
+            rows.push({ k: k, b: b, pi: pi, si: si, t: t, tm: tm });
+          });
+        });
+      });
+    });
+    return { rows: rows, df: df, n: rows.length || 1 };
+  }
+  function best(q, only) {
+    if (!bank) bank = makeBank();
+    var qt = terms(q), top = {};
+    if (!qt.length) return [];
+    bank.rows.forEach(function (r) {
+      if (only && r.k !== only) return;
+      var sc = 0, hit = 0;
+      qt.forEach(function (x) { if (r.tm.indexOf(x) > -1) { sc += Math.log(1 + bank.n / bank.df[x]); hit++; } });
+      if (!hit) return;
+      sc *= 1 + 0.5 * (hit - 1);
+      if (/[“"]/.test(r.t)) sc *= 1.05;
+      if (!top[r.k] || top[r.k].sc < sc) top[r.k] = { sc: sc, r: r };
+    });
+    return Object.keys(top).map(function (k) { return top[k]; }).sort(function (a, b) { return b.sc - a.sc; });
+  }
+  var askForm = room.querySelector(".ir-ask"), askIn = room.querySelector(".ir-ask input");
+  askForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = askIn.value.trim();
+    if (!q) { askIn.focus(); return; }
+    hint.hidden = true; conv.hidden = false;
+    qEl.textContent = "“" + q + "”";
+    var only = host && (words[host] || []).length ? host : "";
+    var hits = best(q, only);
+    if (!hits.length) {
+      if (!only) { whoB.textContent = "The room"; whoS.textContent = "Six hosts listening"; }
+      say((only ? "I never wrote about that." : "None of us wrote about that.") + " Try the mask, the self, freedom, memory or the court.", "", "",
+        "Only the hosts’ own words can answer here");
+      return;
+    }
+    var link = function (h) { return root + h.r.k + "/#build-" + h.r.b.n; };
+    if (only) {
+      var h = hits[0], nx = h.r.b.paras[h.r.pi][h.r.si + 1];
+      build = h.r.b;
+      say([{ label: "Closest to your question", text: h.r.t }].concat(nx ? [{ label: "And then", text: nx }] : []),
+        "— " + H[host][0] + ", Build " + h.r.b.n + " · read it in full", link(h),
+        ["Build " + h.r.b.n, h.r.b.title, on(h.r.b)].filter(Boolean).join(" · "));
+      setQs();
+    } else {
+      // no host chosen: the masks that wrote closest to it answer, one after another
+      var few = hits.slice(0, 3);
+      whoB.textContent = "The room";
+      whoS.textContent = few.length > 1 ? few.length + " hosts answer" : H[few[0].r.k][0] + " answers";
+      say(few.map(function (h) { return { label: H[h.r.k][0] + " · Build " + h.r.b.n, text: h.r.t }; }),
+        "— Closest answer: " + H[few[0].r.k][0] + ", Build " + few[0].r.b.n + " · read it in full", link(few[0]),
+        "Found in the hosts’ own builds, closest first");
+      room.querySelector(".ir-qs").hidden = true;
+      if (host) { host = ""; tags.forEach(function (t) { t.classList.remove("is-on"); }); }
+      gl && gl.select(ORDER.indexOf(few[0].r.k));
+    }
+  });
 
   /* ---- the room (three.js, loaded only when someone goes below) ---- */
   var gl = null, glP = null;
@@ -2227,7 +2335,7 @@ var FordMaze = (function () {
     host = ""; build = null; conv.hidden = true; hint.hidden = false;
     tags.forEach(function (t) { t.classList.remove("is-on"); });
     setTimeout(function () { room.classList.add("is-on"); }, reduce ? 0 : 500);
-    load().then(function (w) { words = w; if (host) choose(host); });
+    load().then(function (w) { words = w; bank = null; if (host) choose(host); });
     if (!glP) glP = import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js")
       .then(function (THREE) { var c = document.createElement("canvas"); if (!(c.getContext("webgl2") || c.getContext("webgl"))) throw 0; gl = buildRoom(THREE); return gl; })
       .catch(function () { return null; });
