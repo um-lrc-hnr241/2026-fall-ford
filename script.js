@@ -2430,6 +2430,54 @@ var FordLook = { x: 0, y: 0, on: false };
     FordRoom.open();
     FordRoom.ready().then(function () { setTimeout(function () { FordRoom.ask(asked); }, 350); });
   }
+  // Each host wakes in turn and says their line word by word, with one soft note in A minor.
+  // A click on the answers (or Esc) lets everyone finish at once.
+  var run = 0, actx = null, NOTES = [57, 60, 64, 69, 72, 76];
+  function chime(i) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === "suspended") actx.resume();
+      var t = actx.currentTime, f = 440 * Math.pow(2, (NOTES[i % NOTES.length] - 69) / 12);
+      [1, 2.01].forEach(function (m, j) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(j ? .012 : .05, t + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, t + (j ? .9 : 2.2));
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 2.3);
+      });
+    } catch (e) {}
+  }
+  function finish(card) {
+    var said = card.querySelector(".ha-said");
+    said.textContent = said.getAttribute("data-text");
+    card.classList.remove("is-asleep", "is-speaking"); card.classList.add("is-done");
+  }
+  function speak(cards) {
+    var me = ++run, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cards = Array.prototype.slice.call(cards);
+    if (still) { cards.forEach(finish); return; }
+    function all() { if (me !== run) return; run++; cards.forEach(finish); }
+    out.addEventListener("click", function (e) { if (!e.target.closest("a,button")) all(); }, { once: true });
+    (function next(i) {
+      if (me !== run || i >= cards.length) return;
+      var card = cards[i], said = card.querySelector(".ha-said");
+      var words = said.getAttribute("data-text").split(/\s+/), w = 0;
+      card.classList.remove("is-asleep"); card.classList.add("is-speaking");
+      chime(i);
+      setTimeout(function tick() {
+        if (me !== run) return;
+        if (w < words.length) {
+          var s = document.createElement("span");
+          s.className = "ha-w"; s.textContent = (w ? " " : "") + words[w++];
+          said.appendChild(s);
+          setTimeout(tick, /[.,;:!?]$/.test(words[w - 1]) ? 230 : 70);
+        } else { finish(card); setTimeout(function () { next(i + 1); }, 450); }
+      }, 650);
+    })(0);
+  }
   // answers appear here, in the hosts' own sentences; the room below the park is one step further
   function go(q) {
     q = (q || "").trim();
@@ -2443,16 +2491,19 @@ var FordLook = { x: 0, y: 0, on: false };
         return;
       }
       out.innerHTML = '<p class="ha-q">“' + esc(q) + '”</p><ol class="ha-list">' + hits.map(function (h, i) {
-        return '<li class="ha-card" style="--i:' + i + '">' +
-          '<img src="images/headshots/' + h.k + '.jpg?v=3" alt="" loading="lazy">' +
+        return '<li class="ha-card is-asleep" style="--i:' + i + '">' +
+          '<span class="ha-face"><img src="images/headshots/' + h.k + '.jpg?v=3" alt="" loading="lazy"></span>' +
           '<div><p class="ha-who"><b>' + esc(h.name) + '</b> <span>' + esc(h.part) + ' · ' + esc(h.role) + '</span></p>' +
-          '<blockquote>' + esc(h.text) + '</blockquote>' +
+          '<blockquote><span class="sr-only">' + esc(h.text) + '</span><span class="ha-said" aria-hidden="true" data-text="' + esc(h.text).replace(/"/g, "&quot;") + '"></span></blockquote>' +
           '<a class="ha-src" href="' + h.href + '">Build ' + h.n + (h.title ? ' · ' + esc(h.title) : '') + ' · read it in full →</a></div></li>';
       }).join("") + '</ol>' +
         '<p class="ha-more"><button type="button" class="ha-deeper">Keep questioning them below the park →</button></p>';
+      speak(out.querySelectorAll(".ha-card"));
       out.querySelector(".ha-deeper").addEventListener("click", deeper);
     });
   }
+  var toAsk = document.querySelector(".cta-ask");
+  if (toAsk) toAsk.addEventListener("click", function () { setTimeout(function () { input.focus({ preventScroll: true }); }, 700); });
   form.addEventListener("submit", function (e) { e.preventDefault(); go(input.value); });
   form.querySelectorAll("[data-ask]").forEach(function (b) {
     b.addEventListener("click", function () { input.value = b.getAttribute("data-ask"); go(input.value); });
