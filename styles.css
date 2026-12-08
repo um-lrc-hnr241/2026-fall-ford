@@ -5346,3 +5346,23 @@ body.is-walking .walk-pill { opacity: 1; }
 .rt-cine.c3 .rt-cine-done { opacity: 1; }
 .rt-cine-skip { position: absolute; right: 1.4rem; top: 1.2rem; margin: 0; font: 600 .74rem "Cormorant SC", serif; letter-spacing: .22em; text-transform: uppercase; color: var(--bone); }
 @media (prefers-reduced-motion: reduce) { .rt-cine, .rt-cine-copy p { transition: none; } }
+
+/* Ask the hosts: answers right on the home page (Dec 8) */
+.home-ask-out { margin-top: 2rem; text-align: left; }
+.ha-wait, .ha-none { text-align: center; color: #fff; font-style: italic; font-size: 1.1rem; }
+.ha-q { margin: 0 0 1rem; text-align: center; font: italic 500 clamp(1.3rem, 2.4vw, 1.7rem) "Cormorant Garamond", serif; color: #fff; }
+.ha-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.ha-card { display: grid; grid-template-columns: 4.2rem 1fr; gap: 1rem; align-items: start; padding: 1.1rem 1.2rem; border: 1px solid rgba(207,220,242,.18); background: rgba(207,220,242,.035); animation: haIn .7s ease both; animation-delay: calc(var(--i) * .25s); }
+.ha-card img { width: 4.2rem; height: 4.2rem; border-radius: 50%; object-fit: cover; border: 1px solid rgba(207,220,242,.35); }
+.ha-who { margin: 0 0 .35rem; color: #fff; }
+.ha-who b { font: 600 1.15rem "Cormorant Garamond", serif; }
+.ha-who span { margin-left: .4rem; font: 600 .72rem "Cormorant SC", serif; letter-spacing: .18em; text-transform: uppercase; color: var(--bone); }
+.ha-card blockquote { margin: 0 0 .5rem; color: #fff; font-size: 1.08rem; line-height: 1.55; }
+.ha-src { color: var(--bone); font-size: .95rem; text-underline-offset: .2em; }
+.ha-src:hover, .ha-src:focus-visible { color: #fff; }
+.ha-more { margin: 1.2rem 0 0; text-align: center; }
+.ha-deeper { padding: .7rem 1.3rem; border: 1px solid var(--bone); background: transparent; color: #fff; font: 600 .85rem "Cormorant SC", serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+.ha-deeper:hover, .ha-deeper:focus-visible { background: rgba(207,220,242,.12); }
+@keyframes haIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ha-card { animation: none; } }
+@media (max-width: 560px) { .ha-card { grid-template-columns: 3rem 1fr; padding: .9rem; } .ha-card img { width: 3rem; height: 3rem; } }

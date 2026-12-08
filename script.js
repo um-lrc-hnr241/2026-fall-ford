@@ -2359,6 +2359,13 @@ var FordMaze = (function () {
     choose: function (k) { choose(k); },
     // follow-ups ("Where did that come from?") need a first answer to follow
     preset: function (i) { i = String(i); ask(i !== "0" && i !== "new" && !build ? "0" : i); },
+    // the closest sentence from each host's own builds, best first (for the home page)
+    search: function (q, n) {
+      return best(q, "").slice(0, n || 3).map(function (h) {
+        return { k: h.r.k, name: H[h.r.k][0], part: H[h.r.k][1], role: H[h.r.k][2], n: h.r.b.n,
+          title: h.r.b.title || "", text: h.r.t, href: root + h.r.k + "/#build-" + h.r.b.n };
+      });
+    },
     ask: function (q) {
       askIn.value = q;
       if (askForm.requestSubmit) askForm.requestSubmit(); else askForm.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -2414,11 +2421,37 @@ var FordLook = { x: 0, y: 0, on: false };
   var form = document.querySelector(".home-ask");
   if (!form || !window.FordRoom) return;
   var input = form.querySelector("input");
+  var out = document.createElement("div");
+  out.className = "home-ask-out"; out.setAttribute("aria-live", "polite");
+  form.parentNode.insertBefore(out, form.nextSibling);
+  var esc = function (t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
+  var asked = "";
+  function deeper() {
+    FordRoom.open();
+    FordRoom.ready().then(function () { setTimeout(function () { FordRoom.ask(asked); }, 350); });
+  }
+  // answers appear here, in the hosts' own sentences; the room below the park is one step further
   function go(q) {
     q = (q || "").trim();
     if (!q) { input.focus(); return; }
-    FordRoom.open();
-    FordRoom.ready().then(function () { setTimeout(function () { FordRoom.ask(q); }, 350); });
+    asked = q;
+    out.innerHTML = '<p class="ha-wait">The hosts are listening…</p>';
+    FordRoom.ready().then(function () {
+      var hits = FordRoom.search(q, 3);
+      if (!hits.length) {
+        out.innerHTML = '<p class="ha-none">None of us wrote about that. Try the mask, the self, freedom, memory or the court.</p>';
+        return;
+      }
+      out.innerHTML = '<p class="ha-q">“' + esc(q) + '”</p><ol class="ha-list">' + hits.map(function (h, i) {
+        return '<li class="ha-card" style="--i:' + i + '">' +
+          '<img src="images/headshots/' + h.k + '.jpg?v=3" alt="" loading="lazy">' +
+          '<div><p class="ha-who"><b>' + esc(h.name) + '</b> <span>' + esc(h.part) + ' · ' + esc(h.role) + '</span></p>' +
+          '<blockquote>' + esc(h.text) + '</blockquote>' +
+          '<a class="ha-src" href="' + h.href + '">Build ' + h.n + (h.title ? ' · ' + esc(h.title) : '') + ' · read it in full →</a></div></li>';
+      }).join("") + '</ol>' +
+        '<p class="ha-more"><button type="button" class="ha-deeper">Keep questioning them below the park →</button></p>';
+      out.querySelector(".ha-deeper").addEventListener("click", deeper);
+    });
   }
   form.addEventListener("submit", function (e) { e.preventDefault(); go(input.value); });
   form.querySelectorAll("[data-ask]").forEach(function (b) {
