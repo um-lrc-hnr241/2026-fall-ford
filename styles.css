@@ -5391,3 +5391,7 @@ body.is-walking .walk-pill { opacity: 1; }
 /* hero: a second way in, straight to the hosts */
 .hero-cta { display: flex; flex-wrap: wrap; gap: .8rem; }
 .cta-ask { border-color: #fff; color: #fff; }
+
+/* intro gate: room for the full title, so TEAM FORD sits on the maze's centre line */
+.boot-gate { width: min(64rem, calc(100% - 2.5rem)); }
+.boot-name { padding-left: .06em; }

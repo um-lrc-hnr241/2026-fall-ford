@@ -99,6 +99,18 @@ var FordMaze = (function () {
       "</div>" +
       '<button class="boot-skip" type="button">Skip</button>';
     document.body.appendChild(boot);
+    // TEAM FORD sits on the centre of the maze, with the buttons below it
+    (function centreName() {
+      var g = boot.querySelector(".boot-gate"), n = g.querySelector(".boot-name");
+      function fit() {
+        g.style.top = "";
+        var gb = g.getBoundingClientRect(), nb = n.getBoundingClientRect();
+        g.style.top = "calc(50% + " + Math.round((gb.top + gb.height / 2) - (nb.top + nb.height / 2)) + "px)";
+      }
+      fit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      addEventListener("resize", fit);
+    })();
     root.classList.add("waking");
     root.classList.remove("intro-pending");
 
