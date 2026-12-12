@@ -5395,3 +5395,13 @@ body.is-walking .walk-pill { opacity: 1; }
 /* intro gate: room for the full title, so TEAM FORD sits on the maze's centre line */
 .boot-gate { width: min(64rem, calc(100% - 2.5rem)); }
 .boot-name { padding-left: .06em; }
+
+/* Section headings inside a build essay */
+.prose h4 {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: .06em;
+  color: #fff;
+  margin: 2.2rem 0 .7rem;
+}
