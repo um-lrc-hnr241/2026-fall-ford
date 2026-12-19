@@ -5410,3 +5410,4 @@ body.is-walking .walk-pill { opacity: 1; }
 .build-figure { margin: 1.2rem 0 1.4rem; max-width: 46rem; }
 .build-figure img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 18px 40px rgb(0 0 0 / 55%); }
 .build-figure figcaption { margin-top: 0.6rem; font-family: var(--font-label); font-size: var(--fs-caption); letter-spacing: var(--track-label); text-transform: lowercase; color: #fff; }
+.build-figure--square { max-width: 30rem; }
