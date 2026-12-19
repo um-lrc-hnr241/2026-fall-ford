@@ -1943,9 +1943,9 @@ var FordMaze = (function () {
       var e = doc.querySelector("#build-" + n), pr = e && e.querySelector(".essay .prose");
       if (!pr) continue;
       var paras = [];
-      pr.querySelectorAll("p").forEach(function (p) { if (!p.closest(".passage")) { var s = split(p.textContent); if (s.length) paras.push(s); } });
+      pr.querySelectorAll("p").forEach(function (p) { if (!p.closest(".passage") && !/^\s*AI (was|is|tools?) used\b/i.test(p.textContent)) { var s = split(p.textContent); if (s.length) paras.push(s); } });
       var t = e.querySelector(".entry-title"), ps = pr.querySelector(".passage");
-      if (paras.length) out.push({ n: n, title: t ? t.textContent.trim() : "", paras: paras, authors: authors(pr), passage: ps ? passage(ps) : null });
+      if (paras.length) out.push({ n: n, title: t ? t.textContent.trim().replace(/^Build\s*\d+\s*[-–—:]\s*/i, "") : "", paras: paras, authors: authors(pr), passage: ps ? passage(ps) : null });
     }
     return out;
   }
